@@ -19,7 +19,8 @@ final class PdoBench extends OrmBench
     /** @var array<string, \PDOStatement> */
     private array $statements = [];
 
-    private ?string $lastIdSequence = null;
+    /** PostgreSQL returns the new id from the INSERT itself; `lastInsertId()` would cost a second round trip. */
+    private bool $returning = false;
 
     /** @var array<int, User> Authors loaded on demand since the last {@see clear()}. */
     private array $authors = [];
@@ -28,7 +29,7 @@ final class PdoBench extends OrmBench
     {
         $this->pdo = Database::pdo();
         Database::isMemory() and Dataset::load(fn(string $sql): int|false => $this->pdo->exec($sql));
-        Database::driver() === 'pgsql' and $this->lastIdSequence = '%s_id_seq';
+        $this->returning = Database::driver() === 'pgsql';
     }
 
     protected function clear(): void
@@ -149,7 +150,6 @@ final class PdoBench extends OrmBench
 
     protected function insertUsersWithPosts(int $users, int $postsEach): void
     {
-        $statement = $this->statement('INSERT INTO posts (user_id, title, body, created_at) VALUES (?, ?, ?, ?)');
         for ($i = 0; $i < $users; ++$i) {
             $user = $this->insertUser($i);
             for ($j = 0; $j < $postsEach; ++$j) {
@@ -158,8 +158,10 @@ final class PdoBench extends OrmBench
                 $post->createdAt = new \DateTimeImmutable(Dataset::DATE);
                 $post->author = $user;
                 $post->userId = $user->id;
-                $statement->execute([$user->id, $post->title, $post->body, $post->createdAt->format('Y-m-d H:i:s')]);
-                $post->id = $this->lastId('posts');
+                $post->id = $this->insert(
+                    'INSERT INTO posts (user_id, title, body, created_at) VALUES (?, ?, ?, ?)',
+                    [$user->id, $post->title, $post->body, $post->createdAt->format('Y-m-d H:i:s')],
+                );
                 $user->posts[] = $post;
             }
         }
@@ -187,16 +189,29 @@ final class PdoBench extends OrmBench
         $user = new User();
         ['name' => $user->name, 'email' => $user->email, 'age' => $user->age] = Dataset::newUser($i);
         $user->createdAt = new \DateTimeImmutable(Dataset::DATE);
-        $this->statement('INSERT INTO users (name, email, age, created_at) VALUES (?, ?, ?, ?)')
-            ->execute([$user->name, $user->email, $user->age, $user->createdAt->format('Y-m-d H:i:s')]);
-        $user->id = $this->lastId('users');
+        $user->id = $this->insert(
+            'INSERT INTO users (name, email, age, created_at) VALUES (?, ?, ?, ?)',
+            [$user->name, $user->email, $user->age, $user->createdAt->format('Y-m-d H:i:s')],
+        );
 
         return $user;
     }
 
-    private function lastId(string $table): int
+    /**
+     * Runs an INSERT and returns the new id.
+     */
+    private function insert(string $sql, array $params): int
     {
-        return (int) $this->pdo->lastInsertId($this->lastIdSequence === null ? null : \sprintf($this->lastIdSequence, $table));
+        if ($this->returning) {
+            $statement = $this->statement($sql . ' RETURNING id');
+            $statement->execute($params);
+
+            return (int) $statement->fetchColumn();
+        }
+
+        $this->statement($sql)->execute($params);
+
+        return (int) $this->pdo->lastInsertId();
     }
 
     private function statement(string $sql): \PDOStatement

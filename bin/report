@@ -9,8 +9,7 @@ declare(strict_types=1);
  *     php bin/report            # print
  *     php bin/report --write    # replace the results section of README.md
  *
- * Each ORM time is divided by the PDO time measured in the same run, which keeps the ratio stable when the machine
- * speeds up or slows down between runs.
+ * Each ORM time is divided by the median of the PDO times measured alongside every contender on the same machine.
  */
 
 use DbInterop\Benchmarks\Contenders;
@@ -102,8 +101,9 @@ foreach (DATABASES as $db => $dbLabel) {
     $env = \reset($dumps)['env'];
     $out[] = "### {$dbLabel}";
     $out[] = '';
-    $out[] = "PHP {$env['php']}, {$env['os']}, {$env['date']}. Each cell: time relative to hand-written PDO in the same run "
-        . '(lower is better), then the time per operation and its relative standard deviation.';
+    $out[] = "PHP {$env['php']}, {$env['os']}, {$env['date']}. Each cell: time relative to hand-written PDO "
+        . '(lower is better), then the time per operation and its relative standard deviation. '
+        . 'PDO runs alongside every contender on the same runner; the PDO column is the median of those runs.';
     $out[] = '';
     $header = ['Scenario', 'PDO'];
     foreach (\array_keys($dumps) as $name) {
@@ -114,19 +114,21 @@ foreach (DATABASES as $db => $dbLabel) {
     $out[] = '|' . \str_repeat('---|', \count($header));
 
     foreach (SCENARIOS as $subject => $label) {
+        // PDO runs once per contender on the same runner: their median is the baseline, one outlier can't skew it.
         $pdoTimes = [];
+        foreach ($dumps as $dump) {
+            isset($dump['subjects'][Contenders::BASELINE][$subject])
+                and $pdoTimes[] = $dump['subjects'][Contenders::BASELINE][$subject]['time'];
+        }
+        $pdo = $pdoTimes === [] ? null : median($pdoTimes);
         $cells = [];
         foreach ($dumps as $name => $dump) {
-            $pdo = $dump['subjects'][Contenders::BASELINE][$subject] ?? null;
             $orm = $dump['subjects'][Contenders::ALL[$name]['class']][$subject] ?? null;
-            if ($pdo === null || $orm === null) {
-                $cells[] = '—';
-                continue;
-            }
-            $pdoTimes[] = $pdo['time'];
-            $cells[] = \sprintf('**%.1f×** · %s ±%.0f%%', $orm['time'] / $pdo['time'], time_($orm['time']), $orm['rstdev']);
+            $cells[] = $orm === null || $pdo === null
+                ? '—'
+                : \sprintf('**%.1f×** · %s ±%.0f%%', $orm['time'] / $pdo, time_($orm['time']), $orm['rstdev']);
         }
-        $out[] = \sprintf('| %s | %s | %s |', $label, $pdoTimes === [] ? '—' : time_(median($pdoTimes)), \implode(' | ', $cells));
+        $out[] = \sprintf('| %s | %s | %s |', $label, $pdo === null ? '—' : time_($pdo), \implode(' | ', $cells));
     }
 
     $out[] = '';
