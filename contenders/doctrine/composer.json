@@ -1,5 +1,5 @@
 {
-    "name": "db-interop/benchmarks-doctrine",
+    "name": "db-interop/orm-benchmarks-doctrine",
     "type": "project",
     "license": "MIT",
     "require": {

@@ -1,5 +1,5 @@
 {
-    "name": "db-interop/benchmarks",
+    "name": "db-interop/orm-benchmarks",
     "description": "Benchmarks of PHP ORMs on the same scenarios, against hand-written PDO",
     "type": "project",
     "license": "MIT",

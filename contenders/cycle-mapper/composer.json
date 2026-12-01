@@ -1,5 +1,5 @@
 {
-    "name": "db-interop/benchmarks-cycle-mapper",
+    "name": "db-interop/orm-benchmarks-cycle-mapper",
     "type": "project",
     "license": "MIT",
     "require": {

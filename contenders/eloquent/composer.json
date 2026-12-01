@@ -1,5 +1,5 @@
 {
-    "name": "db-interop/benchmarks-eloquent",
+    "name": "db-interop/orm-benchmarks-eloquent",
     "type": "project",
     "license": "MIT",
     "require": {
