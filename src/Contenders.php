@@ -11,7 +11,7 @@ final class Contenders
 {
     public const ALL = [
         'cycle-mapper' => [
-            'label' => 'Cycle ORM, PromiseMapper',
+            'label' => 'Cycle DataMapper',
             'package' => 'cycle/orm',
             'class' => CycleMapper\CycleMapperBench::class,
         ],

@@ -11,7 +11,7 @@ The tables below are written by the [Benchmarks](.github/workflows/benchmarks.ym
 
 PHP 8.5.13, Linux, 2026-12-01. Each cell: time relative to hand-written PDO (lower is better), then the time per operation and its relative standard deviation. PDO runs alongside every contender on the same runner; the PDO column is the median of those runs.
 
-| Scenario | PDO | Cycle ORM, PromiseMapper 2.19.0 | Cycle ActiveRecord 1.2.1 | Doctrine ORM 3.8.0 | Eloquent 13.44.1 | Yii ActiveRecord 1.1.0 |
+| Scenario | PDO | Cycle DataMapper 2.19.0 | Cycle ActiveRecord 1.2.1 | Doctrine ORM 3.8.0 | Eloquent 13.44.1 | Yii ActiveRecord 1.1.0 |
 |---|---|---|---|---|---|---|
 | Find by primary key | 2.3 µs | **24.1×** · 56.6 µs ±4% | **28.7×** · 67.3 µs ±1% | **30.6×** · 71.7 µs ±1% | **41.3×** · 96.9 µs ±2% | **24.2×** · 56.7 µs ±2% |
 | List of 10 rows | 12.7 µs | **9.8×** · 124 µs ±2% | **11.6×** · 147 µs ±1% | **12.5×** · 158 µs ±2% | **14.1×** · 179 µs ±1% | **8.7×** · 111 µs ±1% |
@@ -30,7 +30,7 @@ PHP 8.5.13, Linux, 2026-12-01. Each cell: time relative to hand-written PDO (low
 
 Peak memory of the process loading all 10 000 posts:
 
-| PDO | Cycle ORM, PromiseMapper | Cycle ActiveRecord | Doctrine ORM | Eloquent | Yii ActiveRecord |
+| PDO | Cycle DataMapper | Cycle ActiveRecord | Doctrine ORM | Eloquent | Yii ActiveRecord |
 |---|---|---|---|---|---|
 | 13.6 MiB | 36.7 MiB | 40.2 MiB | 22.1 MiB | 21.9 MiB | 18.7 MiB |
 
@@ -38,7 +38,7 @@ Peak memory of the process loading all 10 000 posts:
 
 PHP 8.5.13, Linux, 2026-12-01. Each cell: time relative to hand-written PDO (lower is better), then the time per operation and its relative standard deviation. PDO runs alongside every contender on the same runner; the PDO column is the median of those runs.
 
-| Scenario | PDO | Cycle ORM, PromiseMapper 2.19.0 | Cycle ActiveRecord 1.2.1 | Doctrine ORM 3.8.0 | Eloquent 13.44.1 | Yii ActiveRecord 1.1.0 |
+| Scenario | PDO | Cycle DataMapper 2.19.0 | Cycle ActiveRecord 1.2.1 | Doctrine ORM 3.8.0 | Eloquent 13.44.1 | Yii ActiveRecord 1.1.0 |
 |---|---|---|---|---|---|---|
 | Find by primary key | 119 µs | **2.2×** · 260 µs ±3% | **2.5×** · 294 µs ±3% | **2.9×** · 339 µs ±5% | **5.1×** · 604 µs ±1% | **4.1×** · 487 µs ±2% |
 | List of 10 rows | 178 µs | **2.3×** · 418 µs ±3% | **2.5×** · 454 µs ±3% | **2.8×** · 501 µs ±3% | **4.0×** · 710 µs ±2% | **3.2×** · 572 µs ±2% |
@@ -57,7 +57,7 @@ PHP 8.5.13, Linux, 2026-12-01. Each cell: time relative to hand-written PDO (low
 
 Peak memory of the process loading all 10 000 posts:
 
-| PDO | Cycle ORM, PromiseMapper | Cycle ActiveRecord | Doctrine ORM | Eloquent | Yii ActiveRecord |
+| PDO | Cycle DataMapper | Cycle ActiveRecord | Doctrine ORM | Eloquent | Yii ActiveRecord |
 |---|---|---|---|---|---|
 | 13.6 MiB | 33.8 MiB | 37.2 MiB | 22.1 MiB | 21.9 MiB | 18.1 MiB |
 
@@ -65,7 +65,7 @@ Peak memory of the process loading all 10 000 posts:
 
 PHP 8.5.13, Linux, 2026-12-01. Each cell: time relative to hand-written PDO (lower is better), then the time per operation and its relative standard deviation. PDO runs alongside every contender on the same runner; the PDO column is the median of those runs.
 
-| Scenario | PDO | Cycle ORM, PromiseMapper 2.19.0 | Cycle ActiveRecord 1.2.1 | Doctrine ORM 3.8.0 | Eloquent 13.44.1 | Yii ActiveRecord 1.1.0 |
+| Scenario | PDO | Cycle DataMapper 2.19.0 | Cycle ActiveRecord 1.2.1 | Doctrine ORM 3.8.0 | Eloquent 13.44.1 | Yii ActiveRecord 1.1.0 |
 |---|---|---|---|---|---|---|
 | Find by primary key | 178 µs | **1.8×** · 315 µs ±2% | **2.0×** · 351 µs ±3% | **1.9×** · 332 µs ±2% | **3.0×** · 540 µs ±2% | **1.6×** · 287 µs ±3% |
 | List of 10 rows | 202 µs | **2.1×** · 428 µs ±2% | **2.3×** · 468 µs ±3% | **2.3×** · 472 µs ±3% | **3.2×** · 649 µs ±2% | **1.8×** · 366 µs ±3% |
@@ -84,7 +84,7 @@ PHP 8.5.13, Linux, 2026-12-01. Each cell: time relative to hand-written PDO (low
 
 Peak memory of the process loading all 10 000 posts:
 
-| PDO | Cycle ORM, PromiseMapper | Cycle ActiveRecord | Doctrine ORM | Eloquent | Yii ActiveRecord |
+| PDO | Cycle DataMapper | Cycle ActiveRecord | Doctrine ORM | Eloquent | Yii ActiveRecord |
 |---|---|---|---|---|---|
 | 16.7 MiB | 33.8 MiB | 37.3 MiB | 25.3 MiB | 21.9 MiB | 18.9 MiB |
 
@@ -121,9 +121,9 @@ Peak memory of the process loading all 10 000 posts:
 ### Differences between the ORMs that show in the numbers
 
 - **Identity map.** Cycle (both modes) and Doctrine keep one object per row: a lazy relation loads each of the 10 authors once, and a repeated query reuses the loaded entities. Eloquent and Yii ActiveRecord have no identity map: a lazy relation queries once per post (100 queries), and a repeated query builds new models.
-- **Lazy relations.** With PromiseMapper a lazy relation holds a `Promise` the code calls `fetch()` on; Cycle ActiveRecord and Doctrine put a proxy object there; Eloquent and Yii load it on property or method access.
+- **Lazy relations.** With Cycle DataMapper (PromiseMapper) a lazy relation holds a `Promise` the code calls `fetch()` on; Cycle ActiveRecord and Doctrine put a proxy object there; Eloquent and Yii load it on property or method access.
 - **Eager loading.** Cycle and Doctrine join the author into the posts query; Cycle loads a has-many collection with a second query, Doctrine fetch-joins it. Eloquent and Yii load every eager relation with a second query.
-- **Writing.** The data mappers collect the changes and flush them in one unit of work: one `run()` for Cycle with PromiseMapper, one `flush()` for Doctrine. The ActiveRecords save one record per call, each in its own unit of work: `saveOrFail()` for Cycle ActiveRecord, `save()` for Eloquent and Yii.
+- **Writing.** The data mappers collect the changes and flush them in one unit of work: one `run()` for Cycle DataMapper, one `flush()` for Doctrine. The ActiveRecords save one record per call, each in its own unit of work: `saveOrFail()` for Cycle ActiveRecord, `save()` for Eloquent and Yii.
 - **Saving a graph.** Both Cycle modes and Doctrine save the posts by cascade from their user; with Eloquent the posts are saved through the relation, with Yii one by one.
 
 ## Running locally
