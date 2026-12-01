@@ -1,12 +1,15 @@
 name: Benchmarks
 
+# Runs on the release PR (called by create-release.yml), so a release carries the results of the versions it bumps,
+# or by hand on any branch.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '0 3 * * 1'
-
-concurrency:
-  group: benchmarks
+  workflow_call:
+    inputs:
+      ref:
+        description: The branch to benchmark and to commit the results to.
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -47,6 +50,7 @@ jobs:
       - name: Check out
         uses: actions/checkout@v7
         with:
+          ref: ${{ inputs.ref || github.ref }}
           persist-credentials: false
 
       - name: Set up PHP
@@ -82,13 +86,15 @@ jobs:
   report:
     name: Report
     needs: bench
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
+      # Keeps its credentials: the job pushes the results to the benchmarked branch.
       - name: Check out
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.ref }}
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2

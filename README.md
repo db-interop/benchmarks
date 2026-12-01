@@ -4,7 +4,11 @@ The same scenarios on Cycle ORM (as a data mapper with [PromiseMapper](https://g
 
 ## Results
 
-The tables below are written by the [Benchmarks](.github/workflows/benchmarks.yml) workflow on a GitHub-hosted runner (ubuntu-24.04), with the latest stable release of every library.
+The tables below are written by the [Benchmarks](.github/workflows/benchmarks.yml) workflow on a GitHub-hosted runner (ubuntu-24.04). Each release of this repository carries the results of the ORM versions it ships:
+
+1. [Renovate](.github/renovate.json) opens a `deps:` PR for every new release of an ORM under test, and [Verify](.github/workflows/verify.yml) checks that every contender still does the same work as PDO.
+2. Once merged, [release-please](.github/workflows/create-release.yml) opens or updates the release PR, and the benchmarks run on its branch and commit these tables into it.
+3. Merging the release PR publishes the release with its changelog and its results.
 
 <!-- results:start -->
 ### SQLite (in memory)

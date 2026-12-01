@@ -1,0 +1,47 @@
+# https://github.com/googleapis/release-please-action#release-types-supported
+# https://github.com/googleapis/release-please/blob/main/docs/customizing.md
+
+on:  # yamllint disable-line rule:truthy
+  push:
+    branches:
+      - main
+
+name: 📦 Create release
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      prs_created: ${{ steps.release.outputs.prs_created }}
+      pr: ${{ steps.release.outputs.pr }}
+    steps:
+      - name: 🎉 Create release
+        uses: googleapis/release-please-action@v5
+        id: release
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          config-file: .github/.release-please-config.json
+          manifest-file: .github/version.json
+          target-branch: main
+
+  # release-please rebuilds its branch on every push to main, dropping earlier results: benchmark it again and commit
+  # the results into the release PR, so the release ships with the numbers of the versions it bumps.
+  benchmarks:
+    needs: release
+    if: needs.release.outputs.prs_created == 'true'
+    # A newer push rebuilds the release PR: its benchmarks supersede the running ones.
+    concurrency:
+      group: release-benchmarks
+      cancel-in-progress: true
+    permissions:
+      contents: write
+    uses: ./.github/workflows/benchmarks.yml
+    with:
+      ref: ${{ fromJSON(needs.release.outputs.pr).headBranchName }}
