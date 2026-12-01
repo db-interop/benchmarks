@@ -9,84 +9,84 @@ The tables below are written by the [Benchmarks](.github/workflows/benchmarks.ym
 <!-- results:start -->
 ### SQLite (in memory)
 
-PHP 8.5.13, Linux, 2026-12-01. Each cell: time relative to hand-written PDO in the same run (lower is better), then the time per operation and its relative standard deviation.
+PHP 8.5.13, Linux, 2026-12-01. Each cell: time relative to hand-written PDO (lower is better), then the time per operation and its relative standard deviation. PDO runs alongside every contender on the same runner; the PDO column is the median of those runs.
 
-| Scenario | PDO | Cycle ORM 2.19.0 | Doctrine ORM 3.8.0 | Eloquent 13.44.1 | Yii ActiveRecord 1.1.0 |
-|---|---|---|---|---|---|
-| Find by primary key | 3.7 µs | **27.6×** · 103 µs ±3% | **33.8×** · 124 µs ±2% | **44.3×** · 178 µs ±1% | **27.0×** · 101 µs ±1% |
-| List of 10 rows | 18.2 µs | **12.2×** · 220 µs ±4% | **14.6×** · 267 µs ±1% | **15.9×** · 288 µs ±2% | **9.6×** · 178 µs ±5% |
-| List of 100 rows | 149 µs | **7.2×** · 1.08 ms ±2% | **7.7×** · 1.15 ms ±7% | **8.0×** · 1.19 ms ±3% | **4.8×** · 717 µs ±5% |
-| List of 1000 rows | 1.46 ms | **5.8×** · 8.51 ms ±9% | **6.0×** · 8.68 ms ±3% | **4.6×** · 6.68 ms ±1% | **2.9×** · 4.19 ms ±2% |
-| 100 rows fetched again | 150 µs | **5.0×** · 735 µs ±4% | **4.9×** · 749 µs ±6% | **8.0×** · 1.21 ms ±2% | **4.8×** · 716 µs ±3% |
-| 100 rows as arrays | 46.7 µs | **10.1×** · 472 µs ±3% | **11.9×** · 565 µs ±3% | **9.8×** · 443 µs ±7% | **13.5×** · 629 µs ±5% |
-| Eager belongs-to, 100 posts | 222 µs | **10.7×** · 2.36 ms ±4% | **7.6×** · 1.68 ms ±2% | **12.3×** · 2.72 ms ±4% | **6.0×** · 1.33 ms ±2% |
-| Eager has-many, 20 users | 454 µs | **6.4×** · 2.86 ms ±3% | **6.3×** · 2.85 ms ±4% | **7.2×** · 3.27 ms ±3% | **3.9×** · 1.77 ms ±6% |
-| Lazy belongs-to, 100 posts | 218 µs | **10.3×** · 2.23 ms ±2% | **11.7×** · 2.55 ms ±2% | **64.6×** · 14.07 ms ±2% | **29.5×** · 6.49 ms ±4% |
-| All 10 000 posts | 20.26 ms | **4.8×** · 97.34 ms ±5% | **5.2×** · 95.21 ms ±2% | **3.6×** · 72.76 ms ±1% | **2.4×** · 49.96 ms ±3% |
-| Insert 100 users | 389 µs | **15.4×** · 5.91 ms ±4% | **9.7×** · 3.79 ms ±4% | **36.7×** · 14.21 ms ±2% | **16.2×** · 6.32 ms ±6% |
-| Insert 20 users + 100 posts | 543 µs | **14.9×** · 7.80 ms ±3% | **8.7×** · 4.70 ms ±5% | **34.3×** · 18.65 ms ±1% | **14.5×** · 7.91 ms ±4% |
-| Update 100 users | 293 µs | **23.3×** · 6.76 ms ±4% | **11.8×** · 3.45 ms ±2% | **46.8×** · 13.81 ms ±2% | **14.5×** · 4.26 ms ±5% |
-| Delete 100 posts | 298 µs | **16.1×** · 4.78 ms ±4% | **11.3×** · 3.54 ms ±5% | **24.4×** · 7.23 ms ±2% | **8.9×** · 2.69 ms ±11% |
+| Scenario | PDO | Cycle ORM, PromiseMapper 2.19.0 | Cycle ActiveRecord 1.2.1 | Doctrine ORM 3.8.0 | Eloquent 13.44.1 | Yii ActiveRecord 1.1.0 |
+|---|---|---|---|---|---|---|
+| Find by primary key | 2.3 µs | **24.1×** · 56.6 µs ±4% | **28.7×** · 67.3 µs ±1% | **30.6×** · 71.7 µs ±1% | **41.3×** · 96.9 µs ±2% | **24.2×** · 56.7 µs ±2% |
+| List of 10 rows | 12.7 µs | **9.8×** · 124 µs ±2% | **11.6×** · 147 µs ±1% | **12.5×** · 158 µs ±2% | **14.1×** · 179 µs ±1% | **8.7×** · 111 µs ±1% |
+| List of 100 rows | 101 µs | **6.2×** · 620 µs ±1% | **7.3×** · 732 µs ±3% | **7.2×** · 727 µs ±2% | **7.8×** · 784 µs ±1% | **4.7×** · 478 µs ±4% |
+| List of 1000 rows | 957 µs | **4.8×** · 4.60 ms ±2% | **5.6×** · 5.40 ms ±2% | **5.5×** · 5.30 ms ±1% | **4.1×** · 3.96 ms ±2% | **2.7×** · 2.55 ms ±3% |
+| 100 rows fetched again | 101 µs | **5.2×** · 520 µs ±2% | **4.9×** · 499 µs ±4% | **4.7×** · 477 µs ±4% | **7.8×** · 788 µs ±2% | **4.4×** · 446 µs ±6% |
+| 100 rows as arrays | 33.2 µs | **9.3×** · 310 µs ±3% | **10.3×** · 343 µs ±2% | **10.6×** · 352 µs ±4% | **8.9×** · 296 µs ±6% | **12.8×** · 426 µs ±2% |
+| Eager belongs-to, 100 posts | 151 µs | **10.7×** · 1.61 ms ±3% | **11.4×** · 1.73 ms ±3% | **7.0×** · 1.06 ms ±1% | **12.3×** · 1.86 ms ±2% | **6.0×** · 909 µs ±5% |
+| Eager has-many, 20 users | 290 µs | **6.6×** · 1.91 ms ±3% | **6.9×** · 2.01 ms ±4% | **6.0×** · 1.74 ms ±1% | **7.7×** · 2.22 ms ±2% | **4.1×** · 1.19 ms ±6% |
+| Lazy belongs-to, 100 posts | 145 µs | **8.3×** · 1.20 ms ±3% | **9.4×** · 1.36 ms ±3% | **10.8×** · 1.57 ms ±4% | **33.2×** · 4.82 ms ±2% | **14.8×** · 2.15 ms ±3% |
+| All 10 000 posts | 10.42 ms | **4.7×** · 49.33 ms ±2% | **5.1×** · 53.29 ms ±1% | **5.2×** · 54.28 ms ±2% | **3.7×** · 38.51 ms ±8% | **2.4×** · 25.50 ms ±0% |
+| Insert 100 users | 238 µs | **11.3×** · 2.68 ms ±4% | **19.4×** · 4.63 ms ±2% | **8.9×** · 2.13 ms ±2% | **22.2×** · 5.29 ms ±3% | **9.4×** · 2.23 ms ±2% |
+| Insert 20 users + 100 posts | 332 µs | **10.5×** · 3.48 ms ±2% | **14.6×** · 4.86 ms ±2% | **7.6×** · 2.51 ms ±7% | **24.0×** · 7.96 ms ±3% | **8.2×** · 2.73 ms ±5% |
+| Update 100 users | 186 µs | **19.9×** · 3.69 ms ±2% | **27.2×** · 5.06 ms ±2% | **11.7×** · 2.17 ms ±4% | **31.9×** · 5.93 ms ±2% | **10.0×** · 1.87 ms ±6% |
+| Delete 100 posts | 196 µs | **14.3×** · 2.79 ms ±4% | **21.2×** · 4.15 ms ±2% | **11.5×** · 2.25 ms ±4% | **16.7×** · 3.27 ms ±4% | **7.4×** · 1.44 ms ±6% |
 
 Peak memory of the process loading all 10 000 posts:
 
-| PDO | Cycle ORM | Doctrine ORM | Eloquent | Yii ActiveRecord |
-|---|---|---|---|---|
-| 13.6 MiB | 40.1 MiB | 22.1 MiB | 21.9 MiB | 18.7 MiB |
+| PDO | Cycle ORM, PromiseMapper | Cycle ActiveRecord | Doctrine ORM | Eloquent | Yii ActiveRecord |
+|---|---|---|---|---|---|
+| 13.6 MiB | 36.7 MiB | 40.2 MiB | 22.1 MiB | 21.9 MiB | 18.7 MiB |
 
 ### PostgreSQL
 
-PHP 8.5.13, Linux, 2026-12-01. Each cell: time relative to hand-written PDO in the same run (lower is better), then the time per operation and its relative standard deviation.
+PHP 8.5.13, Linux, 2026-12-01. Each cell: time relative to hand-written PDO (lower is better), then the time per operation and its relative standard deviation. PDO runs alongside every contender on the same runner; the PDO column is the median of those runs.
 
-| Scenario | PDO | Cycle ORM 2.19.0 | Doctrine ORM 3.8.0 | Eloquent 13.44.1 | Yii ActiveRecord 1.1.0 |
-|---|---|---|---|---|---|
-| Find by primary key | 153 µs | **1.9×** · 296 µs ±3% | **2.3×** · 356 µs ±2% | **4.4×** · 666 µs ±1% | **3.7×** · 556 µs ±2% |
-| List of 10 rows | 210 µs | **2.5×** · 446 µs ±3% | **2.3×** · 495 µs ±3% | **3.8×** · 792 µs ±2% | **3.0×** · 635 µs ±2% |
-| List of 100 rows | 397 µs | **3.4×** · 1.30 ms ±2% | **3.6×** · 1.39 ms ±1% | **4.2×** · 1.73 ms ±3% | **2.7×** · 1.13 ms ±8% |
-| List of 1000 rows | 2.68 ms | **3.8×** · 9.20 ms ±4% | **3.3×** · 9.25 ms ±4% | **3.0×** · 7.82 ms ±3% | **1.8×** · 5.29 ms ±3% |
-| 100 rows fetched again | 394 µs | **2.5×** · 955 µs ±5% | **2.6×** · 1.00 ms ±5% | **4.2×** · 1.73 ms ±2% | **2.7×** · 1.15 ms ±3% |
-| 100 rows as arrays | 267 µs | **2.7×** · 687 µs ±5% | **3.1×** · 790 µs ±9% | **3.2×** · 910 µs ±6% | **3.8×** · 1.06 ms ±6% |
-| Eager belongs-to, 100 posts | 833 µs | **3.5×** · 2.97 ms ±3% | **2.8×** · 2.26 ms ±5% | **4.5×** · 3.97 ms ±3% | **2.7×** · 2.23 ms ±7% |
-| Eager has-many, 20 users | 1.12 ms | **3.2×** · 3.50 ms ±3% | **2.9×** · 3.28 ms ±4% | **4.0×** · 4.54 ms ±3% | **2.5×** · 2.81 ms ±2% |
-| Lazy belongs-to, 100 posts | 2.02 ms | **2.2×** · 4.34 ms ±3% | **2.5×** · 5.00 ms ±2% | **31.1×** · 62.72 ms ±1% | **26.5×** · 53.72 ms ±1% |
-| All 10 000 posts | 28.60 ms | **2.7×** · 113.20 ms ±4% | **3.6×** · 93.19 ms ±4% | **2.8×** · 81.15 ms ±3% | **2.2×** · 61.84 ms ±3% |
-| Insert 100 users | 30.34 ms | **0.8×** · 25.15 ms ±3% | **1.3×** · 38.56 ms ±2% | **2.1×** · 62.81 ms ±1% | **1.7×** · 51.61 ms ±1% |
-| Insert 20 users + 100 posts | 39.20 ms | **0.8×** · 33.03 ms ±1% | **1.3×** · 50.43 ms ±2% | **2.0×** · 79.61 ms ±1% | **1.7×** · 63.92 ms ±1% |
-| Update 100 users | 15.90 ms | **1.7×** · 27.11 ms ±1% | **1.7×** · 26.31 ms ±3% | **3.8×** · 61.73 ms ±1% | **3.3×** · 51.64 ms ±1% |
-| Delete 100 posts | 14.32 ms | **1.6×** · 22.80 ms ±3% | **1.7×** · 24.84 ms ±3% | **3.7×** · 53.50 ms ±1% | **3.3×** · 47.22 ms ±1% |
+| Scenario | PDO | Cycle ORM, PromiseMapper 2.19.0 | Cycle ActiveRecord 1.2.1 | Doctrine ORM 3.8.0 | Eloquent 13.44.1 | Yii ActiveRecord 1.1.0 |
+|---|---|---|---|---|---|---|
+| Find by primary key | 119 µs | **2.2×** · 260 µs ±3% | **2.5×** · 294 µs ±3% | **2.9×** · 339 µs ±5% | **5.1×** · 604 µs ±1% | **4.1×** · 487 µs ±2% |
+| List of 10 rows | 178 µs | **2.3×** · 418 µs ±3% | **2.5×** · 454 µs ±3% | **2.8×** · 501 µs ±3% | **4.0×** · 710 µs ±2% | **3.2×** · 572 µs ±2% |
+| List of 100 rows | 357 µs | **3.3×** · 1.17 ms ±5% | **3.7×** · 1.32 ms ±3% | **3.8×** · 1.35 ms ±3% | **5.0×** · 1.80 ms ±2% | **3.1×** · 1.10 ms ±2% |
+| List of 1000 rows | 2.35 ms | **3.2×** · 7.42 ms ±6% | **4.0×** · 9.48 ms ±6% | **4.1×** · 9.72 ms ±2% | **3.2×** · 7.64 ms ±4% | **2.0×** · 4.69 ms ±3% |
+| 100 rows fetched again | 352 µs | **2.7×** · 952 µs ±5% | **2.9×** · 1.04 ms ±5% | **2.8×** · 980 µs ±5% | **4.9×** · 1.74 ms ±2% | **3.0×** · 1.06 ms ±8% |
+| 100 rows as arrays | 243 µs | **2.7×** · 651 µs ±4% | **3.1×** · 760 µs ±4% | **3.2×** · 782 µs ±3% | **3.7×** · 888 µs ±8% | **4.1×** · 989 µs ±5% |
+| Eager belongs-to, 100 posts | 724 µs | **3.7×** · 2.70 ms ±2% | **4.6×** · 3.34 ms ±5% | **2.9×** · 2.12 ms ±4% | **5.3×** · 3.87 ms ±3% | **3.0×** · 2.16 ms ±4% |
+| Eager has-many, 20 users | 1.01 ms | **3.2×** · 3.27 ms ±5% | **3.7×** · 3.76 ms ±5% | **3.3×** · 3.29 ms ±4% | **4.4×** · 4.42 ms ±2% | **2.7×** · 2.68 ms ±4% |
+| Lazy belongs-to, 100 posts | 1.61 ms | **2.4×** · 3.77 ms ±4% | **2.6×** · 4.24 ms ±3% | **3.1×** · 4.98 ms ±4% | **35.1×** · 56.38 ms ±1% | **28.8×** · 46.22 ms ±1% |
+| All 10 000 posts | 35.79 ms | **2.7×** · 97.50 ms ±5% | **3.1×** · 112.39 ms ±2% | **2.7×** · 97.34 ms ±1% | **2.7×** · 95.16 ms ±3% | **1.8×** · 62.94 ms ±3% |
+| Insert 100 users | 12.99 ms | **1.7×** · 21.99 ms ±2% | **4.1×** · 52.81 ms ±2% | **2.7×** · 35.02 ms ±2% | **4.3×** · 56.20 ms ±1% | **3.4×** · 44.78 ms ±2% |
+| Insert 20 users + 100 posts | 17.74 ms | **1.7×** · 30.15 ms ±4% | **2.2×** · 39.04 ms ±3% | **2.6×** · 45.87 ms ±2% | **4.0×** · 71.75 ms ±1% | **3.2×** · 55.90 ms ±2% |
+| Update 100 users | 12.21 ms | **2.1×** · 25.29 ms ±5% | **4.4×** · 53.59 ms ±1% | **2.0×** · 24.96 ms ±2% | **4.7×** · 56.97 ms ±1% | **3.7×** · 44.74 ms ±1% |
+| Delete 100 posts | 10.53 ms | **1.8×** · 19.00 ms ±4% | **4.6×** · 48.58 ms ±3% | **2.1×** · 22.09 ms ±3% | **4.4×** · 46.70 ms ±2% | **3.7×** · 38.69 ms ±1% |
 
 Peak memory of the process loading all 10 000 posts:
 
-| PDO | Cycle ORM | Doctrine ORM | Eloquent | Yii ActiveRecord |
-|---|---|---|---|---|
-| 13.6 MiB | 37.2 MiB | 22.1 MiB | 21.9 MiB | 18.1 MiB |
+| PDO | Cycle ORM, PromiseMapper | Cycle ActiveRecord | Doctrine ORM | Eloquent | Yii ActiveRecord |
+|---|---|---|---|---|---|
+| 13.6 MiB | 33.8 MiB | 37.2 MiB | 22.1 MiB | 21.9 MiB | 18.1 MiB |
 
 ### MySQL
 
-PHP 8.5.13, Linux, 2026-12-01. Each cell: time relative to hand-written PDO in the same run (lower is better), then the time per operation and its relative standard deviation.
+PHP 8.5.13, Linux, 2026-12-01. Each cell: time relative to hand-written PDO (lower is better), then the time per operation and its relative standard deviation. PDO runs alongside every contender on the same runner; the PDO column is the median of those runs.
 
-| Scenario | PDO | Cycle ORM 2.19.0 | Doctrine ORM 3.8.0 | Eloquent 13.44.1 | Yii ActiveRecord 1.1.0 |
-|---|---|---|---|---|---|
-| Find by primary key | 63.3 µs | **2.4×** · 169 µs ±10% | **2.3×** · 157 µs ±8% | **4.3×** · 249 µs ±5% | **2.5×** · 138 µs ±9% |
-| List of 10 rows | 66.9 µs | **3.7×** · 239 µs ±6% | **3.8×** · 264 µs ±7% | **4.5×** · 326 µs ±6% | **3.3×** · 202 µs ±6% |
-| List of 100 rows | 241 µs | **3.6×** · 853 µs ±8% | **3.8×** · 920 µs ±5% | **4.3×** · 1.04 ms ±4% | **3.4×** · 559 µs ±4% |
-| List of 1000 rows | 1.61 ms | **3.9×** · 5.73 ms ±3% | **3.5×** · 5.65 ms ±2% | **2.8×** · 4.47 ms ±5% | **1.6×** · 2.72 ms ±5% |
-| 100 rows fetched again | 218 µs | **2.7×** · 652 µs ±7% | **2.7×** · 582 µs ±5% | **5.4×** · 1.08 ms ±4% | **2.5×** · 549 µs ±6% |
-| 100 rows as arrays | 121 µs | **3.2×** · 452 µs ±5% | **3.4×** · 448 µs ±8% | **5.2×** · 519 µs ±6% | **4.7×** · 513 µs ±6% |
-| Eager belongs-to, 100 posts | 353 µs | **5.3×** · 1.89 ms ±2% | **3.4×** · 1.24 ms ±5% | **6.6×** · 2.31 ms ±5% | **3.2×** · 1.12 ms ±6% |
-| Eager has-many, 20 users | 737 µs | **3.4×** · 2.45 ms ±4% | **0.7×** · 2.05 ms ±4% | **3.9×** · 2.85 ms ±3% | **2.1×** · 1.54 ms ±6% |
-| Lazy belongs-to, 100 posts | 916 µs | **2.7×** · 2.39 ms ±6% | **2.5×** · 2.53 ms ±6% | **23.3×** · 20.65 ms ±2% | **10.1×** · 9.42 ms ±4% |
-| All 10 000 posts | 14.83 ms | **4.3×** · 62.36 ms ±1% | **4.0×** · 58.52 ms ±4% | **2.9×** · 43.73 ms ±1% | **1.9×** · 29.59 ms ±1% |
-| Insert 100 users | 6.69 ms | **1.6×** · 10.99 ms ±2% | **1.4×** · 9.47 ms ±3% | **3.9×** · 25.83 ms ±2% | **1.5×** · 9.81 ms ±2% |
-| Insert 20 users + 100 posts | 9.26 ms | **1.6×** · 14.95 ms ±3% | **1.4×** · 13.41 ms ±2% | **3.7×** · 34.05 ms ±2% | **1.4×** · 13.16 ms ±2% |
-| Update 100 users | 7.90 ms | **1.9×** · 15.05 ms ±3% | **1.3×** · 10.59 ms ±2% | **3.5×** · 26.31 ms ±2% | **1.5×** · 11.67 ms ±2% |
-| Delete 100 posts | 7.36 ms | **1.6×** · 12.00 ms ±3% | **1.4×** · 10.35 ms ±2% | **2.9×** · 20.33 ms ±2% | **1.3×** · 9.51 ms ±3% |
+| Scenario | PDO | Cycle ORM, PromiseMapper 2.19.0 | Cycle ActiveRecord 1.2.1 | Doctrine ORM 3.8.0 | Eloquent 13.44.1 | Yii ActiveRecord 1.1.0 |
+|---|---|---|---|---|---|---|
+| Find by primary key | 178 µs | **1.8×** · 315 µs ±2% | **2.0×** · 351 µs ±3% | **1.9×** · 332 µs ±2% | **3.0×** · 540 µs ±2% | **1.6×** · 287 µs ±3% |
+| List of 10 rows | 202 µs | **2.1×** · 428 µs ±2% | **2.3×** · 468 µs ±3% | **2.3×** · 472 µs ±3% | **3.2×** · 649 µs ±2% | **1.8×** · 366 µs ±3% |
+| List of 100 rows | 397 µs | **3.0×** · 1.21 ms ±4% | **3.5×** · 1.39 ms ±4% | **3.5×** · 1.38 ms ±5% | **4.1×** · 1.63 ms ±2% | **2.2×** · 869 µs ±2% |
+| List of 1000 rows | 2.28 ms | **3.5×** · 8.09 ms ±2% | **4.2×** · 9.47 ms ±4% | **4.2×** · 9.55 ms ±8% | **3.3×** · 7.48 ms ±2% | **2.0×** · 4.45 ms ±4% |
+| 100 rows fetched again | 397 µs | **2.6×** · 1.03 ms ±4% | **2.7×** · 1.06 ms ±4% | **2.5×** · 999 µs ±3% | **4.1×** · 1.64 ms ±1% | **2.2×** · 883 µs ±2% |
+| 100 rows as arrays | 275 µs | **2.6×** · 722 µs ±2% | **2.8×** · 765 µs ±5% | **2.8×** · 783 µs ±4% | **2.9×** · 805 µs ±3% | **2.9×** · 790 µs ±10% |
+| Eager belongs-to, 100 posts | 677 µs | **4.0×** · 2.70 ms ±2% | **4.3×** · 2.90 ms ±1% | **3.0×** · 2.00 ms ±7% | **5.4×** · 3.67 ms ±2% | **2.5×** · 1.71 ms ±2% |
+| Eager has-many, 20 users | 1.30 ms | **2.9×** · 3.75 ms ±1% | **3.0×** · 3.94 ms ±3% | **2.6×** · 3.36 ms ±6% | **3.5×** · 4.56 ms ±7% | **1.9×** · 2.45 ms ±4% |
+| Lazy belongs-to, 100 posts | 2.27 ms | **2.0×** · 4.61 ms ±3% | **2.1×** · 4.81 ms ±3% | **2.1×** · 4.80 ms ±3% | **22.6×** · 51.25 ms ±1% | **11.3×** · 25.65 ms ±1% |
+| All 10 000 posts | 27.43 ms | **3.6×** · 99.89 ms ±1% | **4.0×** · 110.30 ms ±3% | **3.6×** · 99.18 ms ±4% | **2.9×** · 78.62 ms ±3% | **2.0×** · 53.97 ms ±9% |
+| Insert 100 users | 18.56 ms | **1.5×** · 28.33 ms ±1% | **3.5×** · 65.31 ms ±1% | **1.3×** · 24.38 ms ±2% | **2.9×** · 53.36 ms ±1% | **1.4×** · 25.58 ms ±1% |
+| Insert 20 users + 100 posts | 23.98 ms | **1.5×** · 36.02 ms ±1% | **1.8×** · 44.00 ms ±1% | **1.3×** · 31.39 ms ±2% | **2.8×** · 67.72 ms ±1% | **1.3×** · 32.29 ms ±1% |
+| Update 100 users | 20.73 ms | **1.7×** · 34.31 ms ±1% | **3.4×** · 69.99 ms ±1% | **1.3×** · 26.74 ms ±2% | **2.7×** · 55.79 ms ±1% | **1.4×** · 28.01 ms ±2% |
+| Delete 100 posts | 19.32 ms | **1.5×** · 29.64 ms ±2% | **3.4×** · 64.86 ms ±1% | **1.3×** · 25.22 ms ±2% | **2.4×** · 45.86 ms ±1% | **1.3×** · 24.24 ms ±2% |
 
 Peak memory of the process loading all 10 000 posts:
 
-| PDO | Cycle ORM | Doctrine ORM | Eloquent | Yii ActiveRecord |
-|---|---|---|---|---|
-| 16.7 MiB | 37.3 MiB | 25.3 MiB | 21.9 MiB | 18.9 MiB |
+| PDO | Cycle ORM, PromiseMapper | Cycle ActiveRecord | Doctrine ORM | Eloquent | Yii ActiveRecord |
+|---|---|---|---|---|---|
+| 16.7 MiB | 33.8 MiB | 37.3 MiB | 25.3 MiB | 21.9 MiB | 18.9 MiB |
 
 <!-- results:end -->
 
