@@ -1,0 +1,33 @@
+{
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+    "extends": ["config:recommended"],
+    "enabledManagers": ["composer"],
+    "semanticCommits": "enabled",
+    "dependencyDashboard": false,
+    "packageRules": [
+        {
+            "description": "Only the ORMs under test: everything else follows them.",
+            "matchManagers": ["composer"],
+            "enabled": false
+        },
+        {
+            "description": "A new ORM release raises the constraint in its own PR, so the next release PR benchmarks it. No lock files are committed: `bump` is what makes the release visible.",
+            "matchFileNames": ["contenders/*/composer.json"],
+            "matchPackageNames": [
+                "cycle/orm",
+                "cycle/orm-promise-mapper",
+                "cycle/active-record",
+                "doctrine/orm",
+                "illuminate/database",
+                "yiisoft/active-record",
+                "yiisoft/db-sqlite",
+                "yiisoft/db-pgsql",
+                "yiisoft/db-mysql"
+            ],
+            "enabled": true,
+            "rangeStrategy": "bump",
+            "semanticCommitType": "deps",
+            "semanticCommitScope": null
+        }
+    ]
+}
