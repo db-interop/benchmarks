@@ -10,7 +10,16 @@ namespace DbInterop\Benchmarks;
 final class Contenders
 {
     public const ALL = [
-        'cycle' => ['label' => 'Cycle ORM', 'package' => 'cycle/orm', 'class' => Cycle\CycleBench::class],
+        'cycle-mapper' => [
+            'label' => 'Cycle ORM, PromiseMapper',
+            'package' => 'cycle/orm',
+            'class' => CycleMapper\CycleMapperBench::class,
+        ],
+        'cycle-ar' => [
+            'label' => 'Cycle ActiveRecord',
+            'package' => 'cycle/active-record',
+            'class' => CycleAr\CycleArBench::class,
+        ],
         'doctrine' => ['label' => 'Doctrine ORM', 'package' => 'doctrine/orm', 'class' => Doctrine\DoctrineBench::class],
         'eloquent' => ['label' => 'Eloquent', 'package' => 'illuminate/database', 'class' => Eloquent\EloquentBench::class],
         'yii' => ['label' => 'Yii ActiveRecord', 'package' => 'yiisoft/active-record', 'class' => Yii\YiiBench::class],

@@ -2,23 +2,32 @@
 
 declare(strict_types=1);
 
-namespace DbInterop\Benchmarks\Cycle;
+namespace DbInterop\Benchmarks\CycleAr;
 
+use Cycle\ActiveRecord\Facade;
 use Cycle\Database\Config;
 use Cycle\Database\DatabaseInterface;
 use Cycle\Database\DatabaseManager;
-use Cycle\ORM\EntityManager;
+use Cycle\Database\DatabaseProviderInterface;
 use Cycle\ORM\Factory;
 use Cycle\ORM\Mapper\Mapper;
 use Cycle\ORM\ORM;
+use Cycle\ORM\ORMInterface;
 use Cycle\ORM\Relation;
 use Cycle\ORM\Schema;
 use Cycle\ORM\Select;
+use Cycle\Transaction\Internal\TransactionImpl;
+use Cycle\Transaction\Transaction;
 use DbInterop\Benchmarks\Database;
 use DbInterop\Benchmarks\Dataset;
 use DbInterop\Benchmarks\OrmBench;
+use Spiral\Core\Container;
 
-final class CycleBench extends OrmBench
+/**
+ * Cycle ORM through `cycle/active-record`: entities extend `ActiveRecord` and save or delete themselves, one record
+ * per call, as Eloquent and Yii do. The identity map, eager JOINs and lazy proxies are those of the ORM underneath.
+ */
+final class CycleArBench extends OrmBench
 {
     private ORM $orm;
     private DatabaseInterface $db;
@@ -35,7 +44,7 @@ final class CycleBench extends OrmBench
 
         $this->orm = new ORM(new Factory($dbal), new Schema([
             User::class => [
-                Schema::ROLE => 'user',
+                Schema::ROLE => User::class,
                 Schema::MAPPER => Mapper::class,
                 Schema::DATABASE => 'default',
                 Schema::TABLE => 'users',
@@ -57,7 +66,7 @@ final class CycleBench extends OrmBench
                 ],
             ],
             Post::class => [
-                Schema::ROLE => 'post',
+                Schema::ROLE => Post::class,
                 Schema::MAPPER => Mapper::class,
                 Schema::DATABASE => 'default',
                 Schema::TABLE => 'posts',
@@ -81,6 +90,14 @@ final class CycleBench extends OrmBench
             ],
         ]));
         $this->orm->prepareServices();
+
+        $container = new Container();
+        $container->bindSingleton(ORMInterface::class, $this->orm);
+        $container->bindSingleton(DatabaseManager::class, $dbal);
+        $container->bindSingleton(DatabaseProviderInterface::class, $dbal);
+        $container->bindSingleton(Transaction::class, TransactionImpl::class);
+        Facade::reset();
+        Facade::setContainer($container);
     }
 
     protected function clear(): void
@@ -100,27 +117,27 @@ final class CycleBench extends OrmBench
 
     protected function findUser(int $id): object
     {
-        return $this->orm->getRepository(User::class)->findByPK($id);
+        return User::findByPK($id);
     }
 
     protected function users(int $limit): iterable
     {
-        return $this->orm->getRepository(User::class)->select()->orderBy('id')->limit($limit)->fetchAll();
+        return User::query()->orderBy('id')->limit($limit)->fetchAll();
     }
 
     protected function userRows(int $limit): array
     {
-        return $this->orm->getRepository(User::class)->select()->orderBy('id')->limit($limit)->fetchData();
+        return User::query()->orderBy('id')->limit($limit)->fetchData();
     }
 
     protected function posts(int $limit): iterable
     {
-        return $this->orm->getRepository(Post::class)->select()->orderBy('id')->limit($limit)->fetchAll();
+        return Post::query()->orderBy('id')->limit($limit)->fetchAll();
     }
 
     protected function postsWithAuthors(int $limit): iterable
     {
-        return $this->orm->getRepository(Post::class)->select()
+        return Post::query()
             ->load('author', ['method' => Select::SINGLE_QUERY])
             ->orderBy('id')
             ->limit($limit)
@@ -129,10 +146,7 @@ final class CycleBench extends OrmBench
 
     protected function usersWithPosts(int $maxId): iterable
     {
-        return $this->orm->getRepository(User::class)->select()
-            ->load('posts')
-            ->where('id', '<=', $maxId)
-            ->fetchAll();
+        return User::query()->load('posts')->where('id', '<=', $maxId)->fetchAll();
     }
 
     protected function authorName(object $post): string
@@ -147,16 +161,13 @@ final class CycleBench extends OrmBench
 
     protected function insertUsers(int $count): void
     {
-        $em = new EntityManager($this->orm);
         for ($i = 0; $i < $count; ++$i) {
-            $em->persist(self::newUser($i));
+            self::newUser($i)->saveOrFail();
         }
-        $em->run();
     }
 
     protected function insertUsersWithPosts(int $users, int $postsEach): void
     {
-        $em = new EntityManager($this->orm);
         for ($i = 0; $i < $users; ++$i) {
             $user = self::newUser($i);
             for ($j = 0; $j < $postsEach; ++$j) {
@@ -166,28 +177,23 @@ final class CycleBench extends OrmBench
                 $post->author = $user;
                 $user->posts[] = $post;
             }
-            $em->persist($user);
+            $user->saveOrFail();
         }
-        $em->run();
     }
 
     protected function renameUsers(int $count): void
     {
-        $em = new EntityManager($this->orm);
         foreach ($this->users($count) as $user) {
             $user->name .= ' (edited)';
-            $em->persist($user);
+            $user->saveOrFail();
         }
-        $em->run();
     }
 
     protected function deletePosts(int $count): void
     {
-        $em = new EntityManager($this->orm);
         foreach ($this->posts($count) as $post) {
-            $em->delete($post);
+            $post->deleteOrFail();
         }
-        $em->run();
     }
 
     private static function newUser(int $i): User

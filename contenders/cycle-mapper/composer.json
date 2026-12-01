@@ -1,0 +1,21 @@
+{
+    "name": "db-interop/benchmarks-cycle-mapper",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.5",
+        "cycle/orm": "^2.19",
+        "cycle/orm-promise-mapper": "^2.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "DbInterop\\Benchmarks\\CycleMapper\\": "src/"
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "8.5.0"
+        },
+        "sort-packages": true
+    }
+}

@@ -1,6 +1,6 @@
 # PHP ORM benchmarks
 
-The same scenarios on Cycle ORM, Doctrine ORM, Eloquent and Yii ActiveRecord, each measured against hand-written PDO code doing the same work, on SQLite, PostgreSQL and MySQL.
+The same scenarios on Cycle ORM (as a data mapper with [PromiseMapper](https://github.com/cycle/orm-promise-mapper) and as [ActiveRecord](https://github.com/cycle/active-record)), Doctrine ORM, Eloquent and Yii ActiveRecord, each measured against hand-written PDO code doing the same work, on SQLite, PostgreSQL and MySQL.
 
 ## Results
 
@@ -120,9 +120,11 @@ Peak memory of the process loading all 10 000 posts:
 
 ### Differences between the ORMs that show in the numbers
 
-- **Identity map.** Cycle and Doctrine keep one object per row: a lazy relation loads each of the 10 authors once, and a repeated query reuses the loaded entities. Eloquent and Yii ActiveRecord have no identity map: a lazy relation queries once per post (100 queries), and a repeated query builds new models.
+- **Identity map.** Cycle (both modes) and Doctrine keep one object per row: a lazy relation loads each of the 10 authors once, and a repeated query reuses the loaded entities. Eloquent and Yii ActiveRecord have no identity map: a lazy relation queries once per post (100 queries), and a repeated query builds new models.
+- **Lazy relations.** With PromiseMapper a lazy relation holds a `Promise` the code calls `fetch()` on; Cycle ActiveRecord and Doctrine put a proxy object there; Eloquent and Yii load it on property or method access.
 - **Eager loading.** Cycle and Doctrine join the author into the posts query; Cycle loads a has-many collection with a second query, Doctrine fetch-joins it. Eloquent and Yii load every eager relation with a second query.
-- **Saving a graph.** Cycle and Doctrine save the posts by cascade from their user; with Eloquent the posts are saved through the relation, with Yii one by one.
+- **Writing.** The data mappers collect the changes and flush them in one unit of work: one `run()` for Cycle with PromiseMapper, one `flush()` for Doctrine. The ActiveRecords save one record per call, each in its own unit of work: `saveOrFail()` for Cycle ActiveRecord, `save()` for Eloquent and Yii.
+- **Saving a graph.** Both Cycle modes and Doctrine save the posts by cascade from their user; with Eloquent the posts are saved through the relation, with Yii one by one.
 
 ## Running locally
 

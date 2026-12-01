@@ -1,14 +1,15 @@
 {
-    "name": "db-interop/benchmarks-cycle",
+    "name": "db-interop/benchmarks-cycle-ar",
     "type": "project",
     "license": "MIT",
     "require": {
         "php": ">=8.5",
-        "cycle/orm": "^2.19"
+        "cycle/orm": "^2.19",
+        "cycle/active-record": "^1.2"
     },
     "autoload": {
         "psr-4": {
-            "DbInterop\\Benchmarks\\Cycle\\": "src/"
+            "DbInterop\\Benchmarks\\CycleAr\\": "src/"
         }
     },
     "config": {

@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
-namespace DbInterop\Benchmarks\Cycle;
+namespace DbInterop\Benchmarks\CycleAr;
 
-class Post
+use Cycle\ActiveRecord\ActiveRecord;
+
+class Post extends ActiveRecord
 {
     public ?int $id = null;
     public ?int $userId = null;
