@@ -1,0 +1,27 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Recreates and fills the PostgreSQL or MySQL database named by `DB`. SQLite needs nothing: it lives in memory.
+ *
+ *     DB=pgsql php bin/seed
+ */
+
+use DbInterop\Benchmarks\Database;
+use DbInterop\Benchmarks\Dataset;
+
+require \dirname(__DIR__) . '/vendor/autoload.php';
+
+if (Database::isMemory()) {
+    echo "DB=sqlite is in memory, nothing to seed.\n";
+    exit(0);
+}
+
+$pdo = Database::pdo();
+foreach (Dataset::DROP as $sql) {
+    $pdo->exec($sql);
+}
+Dataset::load(static fn(string $sql): int|false => $pdo->exec($sql));
+\printf("DB=%s: %d users, %d posts.\n", Database::driver(), $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn(), $pdo->query('SELECT COUNT(*) FROM posts')->fetchColumn());

@@ -1,0 +1,20 @@
+{
+    "name": "db-interop/benchmarks-eloquent",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.5",
+        "illuminate/database": "^13.44"
+    },
+    "autoload": {
+        "psr-4": {
+            "DbInterop\\Benchmarks\\Eloquent\\": "src/"
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "8.5.0"
+        },
+        "sort-packages": true
+    }
+}

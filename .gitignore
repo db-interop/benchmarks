@@ -1,0 +1,7 @@
+/vendor/
+/contenders/*/vendor/
+# Every run takes the latest stable releases; the report names the versions it measured.
+composer.lock
+/results/
+.agents/
+.phpbench/

@@ -1,0 +1,55 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Checks that every contender does the same work as the PDO baseline: same rows loaded, same rows written,
+ * everything rolled back. Each contender runs in its own process with its own vendor directory.
+ *
+ *     php bin/verify [contender...]
+ *     DB=pgsql php bin/verify
+ */
+
+use DbInterop\Benchmarks\Contenders;
+
+require \dirname(__DIR__) . '/vendor/autoload.php';
+
+// Child: print the facts of one benchmark class as JSON.
+if (($argv[1] ?? null) === '--facts') {
+    \putenv('CONTENDER=' . ($argv[2] === 'pdo' ? '' : $argv[2]));
+    require \dirname(__DIR__) . '/bootstrap.php';
+    $class = $argv[2] === 'pdo' ? Contenders::BASELINE : Contenders::ALL[$argv[2]]['class'];
+    $argv[2] === 'pdo' or require Contenders::benchFile($argv[2]);
+    echo \json_encode((new $class())->verify(), \JSON_THROW_ON_ERROR);
+    exit(0);
+}
+
+$names = \array_slice($argv, 1) ?: \array_keys(Contenders::ALL);
+$facts = [];
+foreach (['pdo', ...$names] as $name) {
+    $output = [];
+    \exec(\escapeshellarg(\PHP_BINARY) . ' -d xdebug.mode=off ' . \escapeshellarg(__FILE__) . ' --facts ' . \escapeshellarg($name) . ' 2>&1', $output, $code);
+    $json = \json_decode((string) \end($output), true);
+    if ($code !== 0 || !\is_array($json)) {
+        \fwrite(\STDERR, "{$name}: failed\n" . \implode("\n", $output) . "\n");
+        exit(1);
+    }
+    $facts[$name] = $json;
+}
+
+$failed = false;
+$width = \max(\array_map(\strlen(...), \array_keys($facts['pdo'])));
+\printf("%-{$width}s  %s\n", 'DB=' . (\getenv('DB') ?: 'sqlite'), \implode('  ', \array_map(static fn($n) => \str_pad($n, 10), \array_keys($facts))));
+foreach ($facts['pdo'] as $fact => $expected) {
+    $cells = [];
+    foreach ($facts as $name => $values) {
+        $value = $values[$fact] ?? '—';
+        $ok = $value === $expected;
+        $failed = $failed || !$ok;
+        $cells[] = \str_pad(($ok ? '' : '✗ ') . \var_export($value, true), 10);
+    }
+    \printf("%-{$width}s  %s\n", $fact, \implode('  ', $cells));
+}
+
+exit($failed ? 1 : 0);

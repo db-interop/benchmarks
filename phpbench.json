@@ -1,0 +1,17 @@
+{
+    "$schema": "./vendor/phpbench/phpbench/phpbench.schema.json",
+    "runner.bootstrap": "bootstrap.php",
+    "runner.php_config": {
+        "opcache.enable_cli": 1,
+        "xdebug.mode": "off",
+        "memory_limit": "1G"
+    },
+    "runner.time_unit": "microseconds",
+    "report.generators": {
+        "contender": {
+            "generator": "expression",
+            "cols": ["subject", "revs", "its", "mem_peak", "mode", "rstdev"],
+            "break": ["benchmark"]
+        }
+    }
+}

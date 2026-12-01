@@ -1,0 +1,164 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Turns the PHPBench dumps of `results/<db>/<contender>.xml` into Markdown tables.
+ *
+ *     php bin/report            # print
+ *     php bin/report --write    # replace the results section of README.md
+ *
+ * Each ORM time is divided by the PDO time measured in the same run, which keeps the ratio stable when the machine
+ * speeds up or slows down between runs.
+ */
+
+use DbInterop\Benchmarks\Contenders;
+
+require \dirname(__DIR__) . '/vendor/autoload.php';
+
+const SCENARIOS = [
+    'benchFindByPk' => 'Find by primary key',
+    'benchList10' => 'List of 10 rows',
+    'benchList100' => 'List of 100 rows',
+    'benchList1000' => 'List of 1000 rows',
+    'benchRefetch100' => '100 rows fetched again',
+    'benchArrays100' => '100 rows as arrays',
+    'benchEagerBelongsTo' => 'Eager belongs-to, 100 posts',
+    'benchEagerHasMany' => 'Eager has-many, 20 users',
+    'benchLazyBelongsTo' => 'Lazy belongs-to, 100 posts',
+    'benchAllPosts' => 'All 10 000 posts',
+    'benchInsert' => 'Insert 100 users',
+    'benchInsertGraph' => 'Insert 20 users + 100 posts',
+    'benchUpdate' => 'Update 100 users',
+    'benchDelete' => 'Delete 100 posts',
+];
+const DATABASES = ['sqlite' => 'SQLite (in memory)', 'pgsql' => 'PostgreSQL', 'mysql' => 'MySQL'];
+
+/**
+ * @return array{env: array<string, string>, subjects: array<string, array<string, array{time: float, rstdev: float, mem: int}>>}
+ */
+function readDump(string $file): array
+{
+    $xml = \simplexml_load_file($file) ?: throw new \RuntimeException("Cannot read {$file}.");
+    $env = [
+        'php' => (string) ($xml->xpath('//env/php/value[@name="version"]')[0] ?? '?'),
+        'os' => (string) ($xml->xpath('//env/uname/value[@name="os"]')[0] ?? '?'),
+        'date' => \substr((string) $xml->suite['date'], 0, 10),
+    ];
+    $subjects = [];
+    foreach ($xml->suite->benchmark as $benchmark) {
+        $class = \ltrim((string) $benchmark['class'], '\\');
+        foreach ($benchmark->subject as $subject) {
+            $variant = $subject->variant;
+            $memory = 0;
+            foreach ($variant->iteration as $iteration) {
+                $memory = \max($memory, (int) $iteration['mem-peak']);
+            }
+            $subjects[$class][(string) $subject['name']] = [
+                'time' => (float) $variant->stats['mode'],
+                'rstdev' => (float) $variant->stats['rstdev'],
+                'mem' => $memory,
+            ];
+        }
+    }
+
+    return ['env' => $env, 'subjects' => $subjects];
+}
+
+function time_(float $us): string
+{
+    return match (true) {
+        $us >= 1000 => \sprintf('%.2f ms', $us / 1000),
+        $us >= 100 => \sprintf('%.0f µs', $us),
+        default => \sprintf('%.1f µs', $us),
+    };
+}
+
+function mib(int $bytes): string
+{
+    return \sprintf('%.1f MiB', $bytes / 1048576);
+}
+
+function median(array $values): float
+{
+    \sort($values);
+    $n = \count($values);
+
+    return $n === 0 ? \NAN : ($n % 2 ? $values[\intdiv($n, 2)] : ($values[$n / 2 - 1] + $values[$n / 2]) / 2);
+}
+
+$root = Contenders::root();
+$out = [];
+foreach (DATABASES as $db => $dbLabel) {
+    $dumps = [];
+    foreach (\array_keys(Contenders::ALL) as $name) {
+        \is_file($file = "{$root}/results/{$db}/{$name}.xml") and $dumps[$name] = readDump($file);
+    }
+    if ($dumps === []) {
+        continue;
+    }
+
+    $env = \reset($dumps)['env'];
+    $out[] = "### {$dbLabel}";
+    $out[] = '';
+    $out[] = "PHP {$env['php']}, {$env['os']}, {$env['date']}. Each cell: time relative to hand-written PDO in the same run "
+        . '(lower is better), then the time per operation and its relative standard deviation.';
+    $out[] = '';
+    $header = ['Scenario', 'PDO'];
+    foreach (\array_keys($dumps) as $name) {
+        $version = @\file_get_contents("{$root}/results/{$db}/{$name}.version") ?: Contenders::version($name);
+        $header[] = Contenders::ALL[$name]['label'] . ' ' . $version;
+    }
+    $out[] = '| ' . \implode(' | ', $header) . ' |';
+    $out[] = '|' . \str_repeat('---|', \count($header));
+
+    foreach (SCENARIOS as $subject => $label) {
+        $pdoTimes = [];
+        $cells = [];
+        foreach ($dumps as $name => $dump) {
+            $pdo = $dump['subjects'][Contenders::BASELINE][$subject] ?? null;
+            $orm = $dump['subjects'][Contenders::ALL[$name]['class']][$subject] ?? null;
+            if ($pdo === null || $orm === null) {
+                $cells[] = '—';
+                continue;
+            }
+            $pdoTimes[] = $pdo['time'];
+            $cells[] = \sprintf('**%.1f×** · %s ±%.0f%%', $orm['time'] / $pdo['time'], time_($orm['time']), $orm['rstdev']);
+        }
+        $out[] = \sprintf('| %s | %s | %s |', $label, $pdoTimes === [] ? '—' : time_(median($pdoTimes)), \implode(' | ', $cells));
+    }
+
+    $out[] = '';
+    $out[] = 'Peak memory of the process loading all 10 000 posts:';
+    $out[] = '';
+    $out[] = '| PDO | ' . \implode(' | ', \array_map(static fn($n) => Contenders::ALL[$n]['label'], \array_keys($dumps))) . ' |';
+    $out[] = '|' . \str_repeat('---|', \count($dumps) + 1);
+    $pdoMem = [];
+    $cells = [];
+    foreach ($dumps as $name => $dump) {
+        $pdoMem[] = $dump['subjects'][Contenders::BASELINE]['benchAllPosts']['mem'] ?? 0;
+        $cells[] = mib($dump['subjects'][Contenders::ALL[$name]['class']]['benchAllPosts']['mem'] ?? 0);
+    }
+    $out[] = '| ' . mib((int) median($pdoMem)) . ' | ' . \implode(' | ', $cells) . ' |';
+    $out[] = '';
+}
+
+$report = \implode("\n", $out);
+if (!\in_array('--write', $argv, true)) {
+    echo $report, "\n";
+    exit(0);
+}
+
+$readme = "{$root}/README.md";
+$text = (string) \file_get_contents($readme);
+$text = \preg_replace(
+    '/(<!-- results:start -->\n).*?(\n<!-- results:end -->)/s',
+    '$1' . \addcslashes($report, '\\$') . '$2',
+    $text,
+    1,
+    $count,
+);
+$count === 1 or throw new \RuntimeException('README.md has no results section.');
+\file_put_contents($readme, $text);
+echo "README.md updated.\n";

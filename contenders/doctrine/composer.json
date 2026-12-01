@@ -1,0 +1,21 @@
+{
+    "name": "db-interop/benchmarks-doctrine",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.5",
+        "doctrine/orm": "^3.8",
+        "symfony/cache": "^8.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "DbInterop\\Benchmarks\\Doctrine\\": "src/"
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "8.5.0"
+        },
+        "sort-packages": true
+    }
+}

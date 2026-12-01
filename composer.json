@@ -1,0 +1,26 @@
+{
+    "name": "db-interop/benchmarks",
+    "description": "Benchmarks of PHP ORMs on the same scenarios, against hand-written PDO",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.5",
+        "ext-pdo": "*",
+        "phpbench/phpbench": "^1.7"
+    },
+    "autoload": {
+        "psr-4": {
+            "DbInterop\\Benchmarks\\": "src/"
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "8.5.0"
+        },
+        "sort-packages": true
+    },
+    "scripts": {
+        "bench": "@php bin/run",
+        "report": "@php bin/report"
+    }
+}

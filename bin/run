@@ -1,0 +1,53 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Runs PHPBench once per contender, each time together with the PDO baseline, so every ORM is measured against
+ * PDO in the same run. Results go to `results/<db>/<contender>.xml`.
+ *
+ *     php bin/run [contender...] [-- phpbench options]
+ *     DB=pgsql php bin/run cycle doctrine -- --iterations=3
+ */
+
+use DbInterop\Benchmarks\Contenders;
+use DbInterop\Benchmarks\Database;
+
+require \dirname(__DIR__) . '/vendor/autoload.php';
+
+$split = \array_search('--', $argv, true);
+$names = \array_slice($argv, 1, $split === false ? null : $split - 1) ?: \array_keys(Contenders::ALL);
+$options = $split === false ? [] : \array_slice($argv, $split + 1);
+$root = Contenders::root();
+$php = \escapeshellarg(\PHP_BINARY);
+
+if (!Database::isMemory()) {
+    \passthru("{$php} " . \escapeshellarg("{$root}/bin/seed"), $code);
+    $code === 0 or exit($code);
+}
+
+$dir = "{$root}/results/" . Database::driver();
+\is_dir($dir) or \mkdir($dir, 0o777, true);
+
+foreach ($names as $name) {
+    isset(Contenders::ALL[$name]) or throw new \InvalidArgumentException("Unknown contender `{$name}`.");
+    \putenv("CONTENDER={$name}");
+    echo "\n### {$name} on ", Database::driver(), "\n";
+    $command = \implode(' ', [
+        $php,
+        \escapeshellarg("{$root}/vendor/bin/phpbench"),
+        'run',
+        \escapeshellarg("{$root}/src/Pdo/PdoBench.php"),
+        \escapeshellarg(Contenders::benchFile($name)),
+        '--config=' . \escapeshellarg("{$root}/phpbench.json"),
+        '--report=contender',
+        '--progress=dots',
+        '--dump-file=' . \escapeshellarg("{$dir}/{$name}.xml"),
+        ...\array_map(\escapeshellarg(...), $options),
+    ]);
+    \passthru($command, $code);
+    $code === 0 or exit($code);
+    // The report may run elsewhere, without the contender's composer.lock.
+    \file_put_contents("{$dir}/{$name}.version", Contenders::version($name));
+}
