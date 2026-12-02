@@ -2,7 +2,7 @@
     "name": "php-testo/benchmarks-orm",
     "description": "Benchmarks of PHP ORMs on the same scenarios, against hand-written PDO",
     "type": "project",
-    "license": "MIT",
+    "license": "BSD-3-Clause",
     "require": {
         "php": ">=8.5",
         "ext-pdo": "*",
