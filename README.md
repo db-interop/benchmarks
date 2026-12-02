@@ -34,24 +34,24 @@ The tables below are written by the [Benchmarks](.github/workflows/benchmarks.ym
 <!-- results:start -->
 ### SQLite (in memory)
 
-PHP 8.5.13, Linux, 2026-12-01. Each cell: time relative to hand-written PDO (lower is better), then the time per operation and its relative standard deviation. PDO runs alongside every contender on the same runner; the PDO column is the median of those runs.
+PHP 8.5.13, SQLite 3.45.1, Linux 7.0.0-1020-azure, 2026-12-02. Each cell: time relative to hand-written PDO (lower is better), then the time per operation and its relative standard deviation. PDO runs alongside every contender on the same runner; the PDO column is the median of those runs.
 
-| Scenario | PDO | Cycle DataMapper 2.19.1 | Cycle ActiveRecord 1.2.1 | Doctrine ORM 3.8.0 | Eloquent 13.44.1 | Yii ActiveRecord 1.1.0 |
+| Scenario | PDO | Cycle DataMapper 2.19.1 | Cycle ActiveRecord 1.2.1 | Doctrine ORM 3.8.0 | Eloquent 13.45.0 | Yii ActiveRecord 1.1.0 |
 |---|---|---|---|---|---|---|
-| Find by primary key | 3.3 µs | **22.3×** · 74.7 µs ±1% | **26.7×** · 89.4 µs ±3% | **29.1×** · 97.3 µs ±2% | **39.9×** · 133 µs ±1% | **23.8×** · 79.6 µs ±1% |
-| List of 10 rows | 17.5 µs | **9.5×** · 166 µs ±1% | **11.3×** · 198 µs ±2% | **12.7×** · 223 µs ±5% | **14.1×** · 246 µs ±3% | **8.7×** · 153 µs ±4% |
-| List of 100 rows | 144 µs | **5.5×** · 788 µs ±7% | **6.4×** · 923 µs ±3% | **6.8×** · 974 µs ±5% | **7.6×** · 1.09 ms ±2% | **4.4×** · 637 µs ±3% |
-| List of 1000 rows | 1.35 ms | **4.3×** · 5.85 ms ±3% | **5.2×** · 6.99 ms ±2% | **5.3×** · 7.21 ms ±4% | **4.2×** · 5.68 ms ±2% | **2.6×** · 3.57 ms ±4% |
-| 100 rows fetched again | 143 µs | **3.7×** · 531 µs ±6% | **3.6×** · 511 µs ±5% | **4.5×** · 645 µs ±8% | **7.6×** · 1.09 ms ±3% | **4.5×** · 644 µs ±3% |
-| 100 rows as arrays | 48.0 µs | **8.6×** · 412 µs ±4% | **9.3×** · 444 µs ±4% | **10.1×** · 485 µs ±5% | **9.3×** · 445 µs ±7% | **12.5×** · 600 µs ±5% |
-| Eager belongs-to, 100 posts | 216 µs | **9.6×** · 2.07 ms ±2% | **10.3×** · 2.22 ms ±4% | **6.8×** · 1.47 ms ±3% | **11.9×** · 2.58 ms ±2% | **5.7×** · 1.24 ms ±5% |
-| Eager has-many, 20 users | 412 µs | **6.2×** · 2.54 ms ±2% | **6.4×** · 2.64 ms ±4% | **5.7×** · 2.34 ms ±3% | **7.2×** · 2.99 ms ±3% | **3.9×** · 1.62 ms ±2% |
-| Lazy belongs-to, 100 posts | 206 µs | **7.8×** · 1.61 ms ±8% | **9.0×** · 1.86 ms ±3% | **10.3×** · 2.12 ms ±5% | **31.4×** · 6.49 ms ±3% | **14.4×** · 2.96 ms ±3% |
-| All 10 000 posts | 15.91 ms | **4.1×** · 65.29 ms ±2% | **4.7×** · 74.58 ms ±5% | **4.6×** · 73.76 ms ±10% | **3.5×** · 56.18 ms ±2% | **2.4×** · 38.22 ms ±7% |
-| Insert 100 users | 322 µs | **11.0×** · 3.55 ms ±8% | **17.7×** · 5.70 ms ±5% | **9.2×** · 2.96 ms ±3% | **22.3×** · 7.17 ms ±4% | **9.4×** · 3.02 ms ±3% |
-| Insert 20 users + 100 posts | 453 µs | **9.5×** · 4.29 ms ±4% | **13.8×** · 6.26 ms ±7% | **7.4×** · 3.37 ms ±10% | **23.8×** · 10.80 ms ±3% | **7.9×** · 3.59 ms ±3% |
-| Update 100 users | 263 µs | **18.5×** · 4.88 ms ±4% | **26.6×** · 7.01 ms ±2% | **10.8×** · 2.85 ms ±9% | **32.2×** · 8.48 ms ±3% | **10.4×** · 2.74 ms ±8% |
-| Delete 100 posts | 267 µs | **14.1×** · 3.77 ms ±3% | **21.8×** · 5.84 ms ±6% | **11.5×** · 3.07 ms ±2% | **16.3×** · 4.35 ms ±3% | **7.4×** · 1.99 ms ±9% |
+| Find by primary key | 3.8 µs | **23.8×** · 89.9 µs ±1% | **29.9×** · 113 µs ±3% | **33.3×** · 126 µs ±1% | **47.1×** · 178 µs ±1% | **26.5×** · 100 µs ±1% |
+| List of 10 rows | 18.4 µs | **10.4×** · 191 µs ±4% | **12.7×** · 233 µs ±2% | **14.6×** · 267 µs ±2% | **15.7×** · 288 µs ±3% | **9.7×** · 178 µs ±3% |
+| List of 100 rows | 151 µs | **6.0×** · 913 µs ±4% | **7.0×** · 1.06 ms ±3% | **7.7×** · 1.16 ms ±6% | **7.9×** · 1.19 ms ±3% | **4.7×** · 713 µs ±2% |
+| List of 1000 rows | 1.49 ms | **4.5×** · 6.71 ms ±3% | **5.2×** · 7.71 ms ±2% | **5.9×** · 8.74 ms ±3% | **4.5×** · 6.62 ms ±5% | **2.8×** · 4.15 ms ±2% |
+| 100 rows fetched again | 151 µs | **3.7×** · 564 µs ±5% | **3.6×** · 547 µs ±3% | **5.2×** · 782 µs ±4% | **7.9×** · 1.20 ms ±1% | **4.7×** · 711 µs ±4% |
+| 100 rows as arrays | 47.9 µs | **9.0×** · 433 µs ±4% | **10.1×** · 486 µs ±3% | **12.2×** · 583 µs ±5% | **8.6×** · 412 µs ±6% | **13.0×** · 622 µs ±5% |
+| Eager belongs-to, 100 posts | 225 µs | **9.7×** · 2.18 ms ±4% | **10.5×** · 2.37 ms ±6% | **7.5×** · 1.70 ms ±3% | **12.4×** · 2.80 ms ±3% | **5.8×** · 1.30 ms ±4% |
+| Eager has-many, 20 users | 457 µs | **5.8×** · 2.66 ms ±1% | **6.2×** · 2.86 ms ±4% | **6.3×** · 2.87 ms ±1% | **7.2×** · 3.28 ms ±1% | **3.9×** · 1.77 ms ±5% |
+| Lazy belongs-to, 100 posts | 220 µs | **9.0×** · 1.97 ms ±2% | **9.9×** · 2.19 ms ±4% | **11.6×** · 2.55 ms ±3% | **63.2×** · 13.92 ms ±1% | **29.0×** · 6.39 ms ±2% |
+| All 10 000 posts | 16.24 ms | **4.9×** · 79.87 ms ±9% | **5.5×** · 89.96 ms ±3% | **5.7×** · 92.78 ms ±3% | **4.3×** · 69.26 ms ±2% | **2.8×** · 44.69 ms ±4% |
+| Insert 100 users | 396 µs | **14.5×** · 5.74 ms ±3% | **31.5×** · 12.44 ms ±2% | **9.9×** · 3.90 ms ±3% | **36.1×** · 14.29 ms ±3% | **16.3×** · 6.45 ms ±3% |
+| Insert 20 users + 100 posts | 558 µs | **12.9×** · 7.18 ms ±2% | **17.9×** · 9.98 ms ±2% | **8.6×** · 4.79 ms ±10% | **33.5×** · 18.70 ms ±1% | **14.2×** · 7.89 ms ±2% |
+| Update 100 users | 299 µs | **22.2×** · 6.64 ms ±5% | **42.8×** · 12.81 ms ±2% | **11.5×** · 3.43 ms ±3% | **46.5×** · 13.90 ms ±3% | **14.1×** · 4.22 ms ±3% |
+| Delete 100 posts | 306 µs | **15.0×** · 4.59 ms ±3% | **32.6×** · 9.97 ms ±2% | **11.4×** · 3.50 ms ±2% | **24.2×** · 7.41 ms ±4% | **8.3×** · 2.54 ms ±5% |
 
 Peak memory of the process loading all 10 000 posts:
 
@@ -61,24 +61,24 @@ Peak memory of the process loading all 10 000 posts:
 
 ### PostgreSQL
 
-PHP 8.5.13, Linux, 2026-12-01. Each cell: time relative to hand-written PDO (lower is better), then the time per operation and its relative standard deviation. PDO runs alongside every contender on the same runner; the PDO column is the median of those runs.
+PHP 8.5.13, PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5), Linux 7.0.0-1020-azure, 2026-12-02. Each cell: time relative to hand-written PDO (lower is better), then the time per operation and its relative standard deviation. PDO runs alongside every contender on the same runner; the PDO column is the median of those runs.
 
-| Scenario | PDO | Cycle DataMapper 2.19.1 | Cycle ActiveRecord 1.2.1 | Doctrine ORM 3.8.0 | Eloquent 13.44.1 | Yii ActiveRecord 1.1.0 |
+| Scenario | PDO | Cycle DataMapper 2.19.1 | Cycle ActiveRecord 1.2.1 | Doctrine ORM 3.8.0 | Eloquent 13.45.0 | Yii ActiveRecord 1.1.0 |
 |---|---|---|---|---|---|---|
-| Find by primary key | 151 µs | **1.8×** · 270 µs ±3% | **2.0×** · 298 µs ±2% | **2.3×** · 348 µs ±3% | **4.4×** · 661 µs ±1% | **3.7×** · 555 µs ±1% |
-| List of 10 rows | 207 µs | **2.0×** · 411 µs ±1% | **2.2×** · 450 µs ±2% | **2.4×** · 494 µs ±5% | **3.7×** · 757 µs ±2% | **3.0×** · 625 µs ±3% |
-| List of 100 rows | 379 µs | **3.0×** · 1.12 ms ±4% | **3.4×** · 1.29 ms ±2% | **3.6×** · 1.36 ms ±4% | **4.5×** · 1.70 ms ±3% | **3.1×** · 1.19 ms ±4% |
-| List of 1000 rows | 2.46 ms | **2.9×** · 7.23 ms ±3% | **3.4×** · 8.26 ms ±3% | **3.7×** · 9.13 ms ±5% | **3.1×** · 7.75 ms ±2% | **2.0×** · 4.84 ms ±3% |
-| 100 rows fetched again | 372 µs | **2.1×** · 792 µs ±3% | **2.1×** · 769 µs ±7% | **2.6×** · 969 µs ±3% | **4.6×** · 1.70 ms ±2% | **3.2×** · 1.19 ms ±3% |
-| 100 rows as arrays | 249 µs | **2.6×** · 638 µs ±2% | **2.8×** · 704 µs ±3% | **3.2×** · 792 µs ±4% | **3.5×** · 872 µs ±4% | **4.4×** · 1.09 ms ±3% |
-| Eager belongs-to, 100 posts | 810 µs | **3.3×** · 2.66 ms ±3% | **3.6×** · 2.92 ms ±4% | **2.7×** · 2.19 ms ±5% | **4.7×** · 3.81 ms ±3% | **2.9×** · 2.36 ms ±4% |
-| Eager has-many, 20 users | 1.10 ms | **2.9×** · 3.23 ms ±3% | **3.1×** · 3.40 ms ±2% | **3.8×** · 4.14 ms ±3% | **3.9×** · 4.30 ms ±1% | **2.6×** · 2.85 ms ±3% |
-| Lazy belongs-to, 100 posts | 1.99 ms | **2.0×** · 3.99 ms ±3% | **2.1×** · 4.26 ms ±2% | **2.5×** · 4.96 ms ±3% | **31.1×** · 61.92 ms ±0% | **26.5×** · 52.79 ms ±1% |
-| All 10 000 posts | 27.25 ms | **3.1×** · 85.09 ms ±3% | **3.5×** · 95.58 ms ±5% | **3.5×** · 94.48 ms ±3% | **3.3×** · 88.86 ms ±5% | **2.0×** · 55.27 ms ±7% |
-| Insert 100 users | 15.94 ms | **1.5×** · 24.44 ms ±3% | **3.5×** · 56.44 ms ±1% | **2.4×** · 38.98 ms ±2% | **3.9×** · 61.40 ms ±1% | **3.2×** · 51.51 ms ±1% |
-| Insert 20 users + 100 posts | 21.37 ms | **1.5×** · 31.34 ms ±1% | **1.8×** · 38.47 ms ±2% | **2.3×** · 49.05 ms ±1% | **3.7×** · 78.40 ms ±0% | **3.0×** · 63.19 ms ±1% |
-| Update 100 users | 15.66 ms | **1.7×** · 26.50 ms ±2% | **3.8×** · 59.15 ms ±2% | **1.7×** · 26.30 ms ±2% | **4.0×** · 62.05 ms ±1% | **3.3×** · 50.99 ms ±1% |
-| Delete 100 posts | 14.02 ms | **1.6×** · 22.17 ms ±2% | **3.9×** · 54.32 ms ±1% | **1.7×** · 23.90 ms ±2% | **3.8×** · 53.64 ms ±1% | **3.3×** · 46.70 ms ±1% |
+| Find by primary key | 150 µs | **1.8×** · 277 µs ±3% | **1.9×** · 291 µs ±2% | **2.3×** · 351 µs ±3% | **4.4×** · 655 µs ±1% | **3.7×** · 553 µs ±2% |
+| List of 10 rows | 207 µs | **2.1×** · 434 µs ±2% | **2.2×** · 462 µs ±14% | **2.5×** · 507 µs ±1% | **3.7×** · 761 µs ±2% | **3.0×** · 628 µs ±2% |
+| List of 100 rows | 377 µs | **3.1×** · 1.18 ms ±2% | **3.5×** · 1.30 ms ±6% | **3.8×** · 1.42 ms ±2% | **4.7×** · 1.77 ms ±4% | **3.0×** · 1.13 ms ±5% |
+| List of 1000 rows | 2.68 ms | **2.8×** · 7.54 ms ±4% | **3.2×** · 8.55 ms ±4% | **3.7×** · 9.87 ms ±4% | **2.8×** · 7.62 ms ±7% | **1.9×** · 4.95 ms ±5% |
+| 100 rows fetched again | 381 µs | **2.0×** · 774 µs ±6% | **2.1×** · 792 µs ±4% | **2.6×** · 987 µs ±4% | **4.6×** · 1.76 ms ±3% | **3.0×** · 1.16 ms ±5% |
+| 100 rows as arrays | 251 µs | **2.5×** · 637 µs ±3% | **2.8×** · 706 µs ±2% | **3.2×** · 793 µs ±3% | **3.9×** · 987 µs ±7% | **4.4×** · 1.10 ms ±3% |
+| Eager belongs-to, 100 posts | 843 µs | **3.2×** · 2.73 ms ±3% | **3.5×** · 2.98 ms ±6% | **2.6×** · 2.23 ms ±6% | **4.6×** · 3.91 ms ±3% | **2.7×** · 2.26 ms ±7% |
+| Eager has-many, 20 users | 1.11 ms | **3.0×** · 3.35 ms ±2% | **3.1×** · 3.45 ms ±4% | **3.1×** · 3.43 ms ±3% | **4.0×** · 4.43 ms ±3% | **2.5×** · 2.79 ms ±4% |
+| Lazy belongs-to, 100 posts | 1.95 ms | **2.1×** · 4.05 ms ±4% | **2.2×** · 4.25 ms ±4% | **2.6×** · 5.06 ms ±2% | **31.4×** · 61.37 ms ±1% | **26.9×** · 52.52 ms ±0% |
+| All 10 000 posts | 30.78 ms | **3.1×** · 95.08 ms ±4% | **3.4×** · 103.70 ms ±3% | **3.3×** · 101.23 ms ±5% | **2.8×** · 86.26 ms ±3% | **2.0×** · 61.41 ms ±3% |
+| Insert 100 users | 15.99 ms | **1.5×** · 24.30 ms ±3% | **3.5×** · 55.89 ms ±1% | **2.4×** · 38.71 ms ±2% | **3.8×** · 61.20 ms ±1% | **3.2×** · 50.44 ms ±1% |
+| Insert 20 users + 100 posts | 21.21 ms | **1.5×** · 31.76 ms ±1% | **1.8×** · 39.08 ms ±1% | **2.4×** · 49.86 ms ±1% | **3.7×** · 77.83 ms ±1% | **2.9×** · 62.46 ms ±1% |
+| Update 100 users | 15.31 ms | **1.8×** · 26.96 ms ±2% | **3.8×** · 58.17 ms ±1% | **1.8×** · 27.01 ms ±2% | **4.0×** · 61.35 ms ±1% | **3.3×** · 51.06 ms ±1% |
+| Delete 100 posts | 13.74 ms | **1.6×** · 22.21 ms ±2% | **3.9×** · 53.60 ms ±1% | **1.8×** · 24.17 ms ±1% | **3.9×** · 53.08 ms ±0% | **3.4×** · 46.58 ms ±2% |
 
 Peak memory of the process loading all 10 000 posts:
 
@@ -88,24 +88,24 @@ Peak memory of the process loading all 10 000 posts:
 
 ### MySQL
 
-PHP 8.5.13, Linux, 2026-12-01. Each cell: time relative to hand-written PDO (lower is better), then the time per operation and its relative standard deviation. PDO runs alongside every contender on the same runner; the PDO column is the median of those runs.
+PHP 8.5.13, MySQL 8.4.13, Linux 7.0.0-1018-aws, 2026-12-02. Each cell: time relative to hand-written PDO (lower is better), then the time per operation and its relative standard deviation. PDO runs alongside every contender on the same runner; the PDO column is the median of those runs.
 
-| Scenario | PDO | Cycle DataMapper 2.19.1 | Cycle ActiveRecord 1.2.1 | Doctrine ORM 3.8.0 | Eloquent 13.44.1 | Yii ActiveRecord 1.1.0 |
+| Scenario | PDO | Cycle DataMapper 2.19.1 | Cycle ActiveRecord 1.2.1 | Doctrine ORM 3.8.0 | Eloquent 13.45.0 | Yii ActiveRecord 1.1.0 |
 |---|---|---|---|---|---|---|
-| Find by primary key | 64.1 µs | **2.5×** · 158 µs ±8% | **2.6×** · 166 µs ±7% | **2.6×** · 169 µs ±7% | **4.0×** · 257 µs ±7% | **2.1×** · 138 µs ±11% |
-| List of 10 rows | 75.1 µs | **3.1×** · 230 µs ±9% | **3.6×** · 268 µs ±7% | **3.5×** · 264 µs ±6% | **4.6×** · 343 µs ±5% | **2.6×** · 199 µs ±7% |
-| List of 100 rows | 223 µs | **3.3×** · 737 µs ±3% | **4.1×** · 908 µs ±7% | **3.9×** · 867 µs ±6% | **4.5×** · 1.01 ms ±5% | **2.6×** · 588 µs ±6% |
-| List of 1000 rows | 1.57 ms | **3.0×** · 4.78 ms ±1% | **3.5×** · 5.51 ms ±2% | **3.7×** · 5.74 ms ±1% | **2.8×** · 4.47 ms ±3% | **1.7×** · 2.69 ms ±4% |
-| 100 rows fetched again | 246 µs | **2.2×** · 535 µs ±5% | **2.0×** · 489 µs ±7% | **2.4×** · 589 µs ±5% | **4.2×** · 1.03 ms ±6% | **2.3×** · 558 µs ±6% |
-| 100 rows as arrays | 135 µs | **3.2×** · 435 µs ±6% | **3.4×** · 465 µs ±8% | **3.4×** · 454 µs ±12% | **4.0×** · 539 µs ±8% | **3.6×** · 485 µs ±9% |
-| Eager belongs-to, 100 posts | 368 µs | **4.9×** · 1.79 ms ±3% | **5.1×** · 1.89 ms ±3% | **3.4×** · 1.24 ms ±7% | **6.4×** · 2.35 ms ±3% | **3.0×** · 1.12 ms ±6% |
-| Eager has-many, 20 users | 734 µs | **3.2×** · 2.36 ms ±3% | **3.4×** · 2.53 ms ±3% | **2.8×** · 2.05 ms ±5% | **4.0×** · 2.93 ms ±4% | **2.1×** · 1.57 ms ±3% |
-| Lazy belongs-to, 100 posts | 963 µs | **2.4×** · 2.31 ms ±7% | **2.5×** · 2.45 ms ±8% | **2.5×** · 2.44 ms ±6% | **22.3×** · 21.52 ms ±3% | **10.3×** · 9.90 ms ±5% |
-| All 10 000 posts | 15.38 ms | **3.6×** · 55.79 ms ±2% | **3.9×** · 59.96 ms ±2% | **3.9×** · 59.31 ms ±3% | **3.0×** · 46.85 ms ±6% | **2.0×** · 31.44 ms ±5% |
-| Insert 100 users | 7.02 ms | **1.5×** · 10.88 ms ±4% | **4.3×** · 29.89 ms ±2% | **1.4×** · 9.85 ms ±4% | **3.8×** · 26.42 ms ±2% | **1.4×** · 10.02 ms ±5% |
-| Insert 20 users + 100 posts | 9.53 ms | **1.6×** · 14.88 ms ±3% | **2.2×** · 21.41 ms ±2% | **1.3×** · 12.77 ms ±2% | **3.6×** · 34.46 ms ±2% | **1.4×** · 13.21 ms ±4% |
-| Update 100 users | 8.12 ms | **1.9×** · 15.59 ms ±3% | **4.3×** · 35.03 ms ±2% | **1.4×** · 11.00 ms ±3% | **3.3×** · 27.07 ms ±2% | **1.5×** · 11.85 ms ±3% |
-| Delete 100 posts | 7.39 ms | **1.6×** · 11.93 ms ±3% | **4.1×** · 30.51 ms ±2% | **1.3×** · 9.96 ms ±5% | **2.9×** · 21.15 ms ±2% | **1.3×** · 9.77 ms ±3% |
+| Find by primary key | 62.5 µs | **2.1×** · 133 µs ±12% | **2.6×** · 161 µs ±8% | **2.3×** · 144 µs ±7% | **3.8×** · 236 µs ±4% | **2.3×** · 143 µs ±8% |
+| List of 10 rows | 75.7 µs | **3.1×** · 232 µs ±7% | **3.3×** · 253 µs ±6% | **3.6×** · 271 µs ±6% | **4.7×** · 354 µs ±4% | **2.6×** · 196 µs ±8% |
+| List of 100 rows | 197 µs | **3.8×** · 749 µs ±8% | **4.5×** · 891 µs ±6% | **4.4×** · 869 µs ±6% | **5.1×** · 998 µs ±5% | **2.7×** · 529 µs ±7% |
+| List of 1000 rows | 1.58 ms | **3.0×** · 4.67 ms ±1% | **3.4×** · 5.41 ms ±2% | **3.5×** · 5.55 ms ±8% | **2.8×** · 4.35 ms ±2% | **1.7×** · 2.66 ms ±4% |
+| 100 rows fetched again | 237 µs | **2.1×** · 487 µs ±8% | **2.0×** · 481 µs ±6% | **2.5×** · 584 µs ±6% | **4.2×** · 994 µs ±5% | **2.3×** · 535 µs ±5% |
+| 100 rows as arrays | 138 µs | **3.3×** · 451 µs ±9% | **3.2×** · 442 µs ±7% | **3.6×** · 498 µs ±7% | **3.3×** · 462 µs ±7% | **4.0×** · 549 µs ±11% |
+| Eager belongs-to, 100 posts | 350 µs | **5.1×** · 1.78 ms ±4% | **5.4×** · 1.87 ms ±5% | **3.5×** · 1.21 ms ±2% | **6.6×** · 2.30 ms ±4% | **3.2×** · 1.11 ms ±10% |
+| Eager has-many, 20 users | 704 µs | **3.4×** · 2.37 ms ±2% | **3.5×** · 2.46 ms ±4% | **2.9×** · 2.02 ms ±2% | **4.0×** · 2.83 ms ±4% | **2.1×** · 1.51 ms ±4% |
+| Lazy belongs-to, 100 posts | 909 µs | **2.4×** · 2.19 ms ±4% | **2.5×** · 2.32 ms ±5% | **2.8×** · 2.53 ms ±5% | **22.5×** · 20.45 ms ±2% | **10.1×** · 9.14 ms ±5% |
+| All 10 000 posts | 14.38 ms | **3.4×** · 49.11 ms ±3% | **3.8×** · 55.25 ms ±1% | **3.8×** · 54.54 ms ±1% | **2.9×** · 41.97 ms ±1% | **2.0×** · 28.52 ms ±3% |
+| Insert 100 users | 6.49 ms | **1.7×** · 10.72 ms ±2% | **4.5×** · 29.21 ms ±3% | **1.4×** · 9.34 ms ±2% | **3.9×** · 25.31 ms ±2% | **1.5×** · 9.69 ms ±4% |
+| Insert 20 users + 100 posts | 8.87 ms | **1.7×** · 14.93 ms ±1% | **2.4×** · 21.00 ms ±3% | **1.4×** · 11.97 ms ±4% | **3.8×** · 33.86 ms ±2% | **1.4×** · 12.50 ms ±4% |
+| Update 100 users | 7.88 ms | **2.0×** · 15.39 ms ±2% | **4.5×** · 35.46 ms ±2% | **1.3×** · 10.29 ms ±3% | **3.4×** · 26.75 ms ±2% | **1.5×** · 11.50 ms ±3% |
+| Delete 100 posts | 7.07 ms | **1.7×** · 11.72 ms ±2% | **4.1×** · 28.95 ms ±2% | **1.4×** · 9.61 ms ±2% | **2.9×** · 20.46 ms ±1% | **1.3×** · 9.17 ms ±2% |
 
 Peak memory of the process loading all 10 000 posts:
 
