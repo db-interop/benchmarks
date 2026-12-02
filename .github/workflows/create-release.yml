@@ -21,6 +21,8 @@ jobs:
     outputs:
       prs_created: ${{ steps.release.outputs.prs_created }}
       pr: ${{ steps.release.outputs.pr }}
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
       - name: 🎉 Create release
         uses: googleapis/release-please-action@v5
@@ -45,3 +47,14 @@ jobs:
     uses: ./.github/workflows/benchmarks.yml
     with:
       ref: ${{ fromJSON(needs.release.outputs.pr).headBranchName }}
+
+  # The release carries results.json, committed by the benchmarks into the release PR: send it to the Testo site.
+  publish:
+    needs: release
+    if: needs.release.outputs.release_created == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/publish.yml
+    with:
+      tag: ${{ needs.release.outputs.tag_name }}
+    secrets: inherit

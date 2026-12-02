@@ -30,6 +30,9 @@ if (!Database::isMemory()) {
 $dir = "{$root}/results/" . Database::driver();
 \is_dir($dir) or \mkdir($dir, 0o777, true);
 
+// Each database runs on its own runner: the report needs the machine and the server version of this one.
+\file_put_contents("{$dir}/env.json", \json_encode(Database::environment(), \JSON_PRETTY_PRINT | \JSON_THROW_ON_ERROR));
+
 foreach ($names as $name) {
     isset(Contenders::ALL[$name]) or throw new \InvalidArgumentException("Unknown contender `{$name}`.");
     \putenv("CONTENDER={$name}");

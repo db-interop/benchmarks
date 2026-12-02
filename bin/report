@@ -4,66 +4,17 @@
 declare(strict_types=1);
 
 /**
- * Turns the PHPBench dumps of `results/<db>/<contender>.xml` into Markdown tables.
+ * Turns the PHPBench dumps of `results/<db>/<contender>.xml` into Markdown tables and into `results.json`, the
+ * document the Testo site renders.
  *
- *     php bin/report            # print
- *     php bin/report --write    # replace the results section of README.md
- *
- * Each ORM time is divided by the median of the PDO times measured alongside every contender on the same machine.
+ *     php bin/report                       # print the tables
+ *     php bin/report --write               # replace the results section of README.md
+ *     php bin/report --json=results.json   # also write the document
  */
 
-use DbInterop\Benchmarks\Contenders;
+use DbInterop\Benchmarks\Results;
 
 require \dirname(__DIR__) . '/vendor/autoload.php';
-
-const SCENARIOS = [
-    'benchFindByPk' => 'Find by primary key',
-    'benchList10' => 'List of 10 rows',
-    'benchList100' => 'List of 100 rows',
-    'benchList1000' => 'List of 1000 rows',
-    'benchRefetch100' => '100 rows fetched again',
-    'benchArrays100' => '100 rows as arrays',
-    'benchEagerBelongsTo' => 'Eager belongs-to, 100 posts',
-    'benchEagerHasMany' => 'Eager has-many, 20 users',
-    'benchLazyBelongsTo' => 'Lazy belongs-to, 100 posts',
-    'benchAllPosts' => 'All 10 000 posts',
-    'benchInsert' => 'Insert 100 users',
-    'benchInsertGraph' => 'Insert 20 users + 100 posts',
-    'benchUpdate' => 'Update 100 users',
-    'benchDelete' => 'Delete 100 posts',
-];
-const DATABASES = ['sqlite' => 'SQLite (in memory)', 'pgsql' => 'PostgreSQL', 'mysql' => 'MySQL'];
-
-/**
- * @return array{env: array<string, string>, subjects: array<string, array<string, array{time: float, rstdev: float, mem: int}>>}
- */
-function readDump(string $file): array
-{
-    $xml = \simplexml_load_file($file) ?: throw new \RuntimeException("Cannot read {$file}.");
-    $env = [
-        'php' => (string) ($xml->xpath('//env/php/value[@name="version"]')[0] ?? '?'),
-        'os' => (string) ($xml->xpath('//env/uname/value[@name="os"]')[0] ?? '?'),
-        'date' => \substr((string) $xml->suite['date'], 0, 10),
-    ];
-    $subjects = [];
-    foreach ($xml->suite->benchmark as $benchmark) {
-        $class = \ltrim((string) $benchmark['class'], '\\');
-        foreach ($benchmark->subject as $subject) {
-            $variant = $subject->variant;
-            $memory = 0;
-            foreach ($variant->iteration as $iteration) {
-                $memory = \max($memory, (int) $iteration['mem-peak']);
-            }
-            $subjects[$class][(string) $subject['name']] = [
-                'time' => (float) $variant->stats['mode'],
-                'rstdev' => (float) $variant->stats['rstdev'],
-                'mem' => $memory,
-            ];
-        }
-    }
-
-    return ['env' => $env, 'subjects' => $subjects];
-}
 
 function time_(float $us): string
 {
@@ -79,70 +30,56 @@ function mib(int $bytes): string
     return \sprintf('%.1f MiB', $bytes / 1048576);
 }
 
-function median(array $values): float
-{
-    \sort($values);
-    $n = \count($values);
+$root = \dirname(__DIR__);
+$results = Results::collect("{$root}/results");
+$results['databases'] === [] and throw new \RuntimeException('No results in results/: run bin/run first.');
 
-    return $n === 0 ? \NAN : ($n % 2 ? $values[\intdiv($n, 2)] : ($values[$n / 2 - 1] + $values[$n / 2]) / 2);
+foreach (\array_slice($argv, 1) as $arg) {
+    if (\str_starts_with($arg, '--json=')) {
+        $file = \substr($arg, 7);
+        \file_put_contents($file, \json_encode($results, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_PRESERVE_ZERO_FRACTION | \JSON_THROW_ON_ERROR) . "\n");
+        echo "{$file} written.\n";
+    }
 }
 
-$root = Contenders::root();
 $out = [];
-foreach (DATABASES as $db => $dbLabel) {
-    $dumps = [];
-    foreach (\array_keys(Contenders::ALL) as $name) {
-        \is_file($file = "{$root}/results/{$db}/{$name}.xml") and $dumps[$name] = readDump($file);
-    }
-    if ($dumps === []) {
-        continue;
-    }
-
-    $env = \reset($dumps)['env'];
-    $out[] = "### {$dbLabel}";
+foreach ($results['databases'] as $db) {
+    $out[] = "### {$db['label']}";
     $out[] = '';
-    $out[] = "PHP {$env['php']}, {$env['os']}, {$env['date']}. Each cell: time relative to hand-written PDO "
-        . '(lower is better), then the time per operation and its relative standard deviation. '
-        . 'PDO runs alongside every contender on the same runner; the PDO column is the median of those runs.';
+    $out[] = \sprintf(
+        'PHP %s, %s, %s, %s. Each cell: time relative to hand-written PDO (lower is better), then the time per '
+        . 'operation and its relative standard deviation. PDO runs alongside every contender on the same runner; '
+        . 'the PDO column is the median of those runs.',
+        $db['machine']['php'],
+        $db['server'],
+        $db['machine']['os'],
+        \substr($db['date'], 0, 10),
+    );
     $out[] = '';
-    $header = ['Scenario', 'PDO'];
-    foreach (\array_keys($dumps) as $name) {
-        $version = @\file_get_contents("{$root}/results/{$db}/{$name}.version") ?: Contenders::version($name);
-        $header[] = Contenders::ALL[$name]['label'] . ' ' . $version;
-    }
+    $contenders = \array_values(\array_filter($results['contenders'], static fn($c) => isset($db['results'][$c['id']])));
+    $header = ['Scenario', 'PDO', ...\array_map(static fn($c) => "{$c['label']} {$c['version']}", $contenders)];
     $out[] = '| ' . \implode(' | ', $header) . ' |';
     $out[] = '|' . \str_repeat('---|', \count($header));
 
-    foreach (SCENARIOS as $subject => $label) {
-        // PDO runs once per contender on the same runner: their median is the baseline, one outlier can't skew it.
-        $pdoTimes = [];
-        foreach ($dumps as $dump) {
-            isset($dump['subjects'][Contenders::BASELINE][$subject])
-                and $pdoTimes[] = $dump['subjects'][Contenders::BASELINE][$subject]['time'];
-        }
-        $pdo = $pdoTimes === [] ? null : median($pdoTimes);
+    foreach ($results['scenarios'] as $scenario) {
+        $pdo = $db['baseline'][$scenario['id']] ?? null;
         $cells = [];
-        foreach ($dumps as $name => $dump) {
-            $orm = $dump['subjects'][Contenders::ALL[$name]['class']][$subject] ?? null;
-            $cells[] = $orm === null || $pdo === null
+        foreach ($contenders as $contender) {
+            $orm = $db['results'][$contender['id']][$scenario['id']] ?? null;
+            $cells[] = $orm === null
                 ? '—'
-                : \sprintf('**%.1f×** · %s ±%.0f%%', $orm['time'] / $pdo, time_($orm['time']), $orm['rstdev']);
+                : \sprintf('**%.1f×** · %s ±%.0f%%', $orm['ratio'], time_($orm['time']), $orm['rstdev']);
         }
-        $out[] = \sprintf('| %s | %s | %s |', $label, $pdo === null ? '—' : time_($pdo), \implode(' | ', $cells));
+        $out[] = \sprintf('| %s | %s | %s |', $scenario['label'], $pdo === null ? '—' : time_($pdo['time']), \implode(' | ', $cells));
     }
 
     $out[] = '';
     $out[] = 'Peak memory of the process loading all 10 000 posts:';
     $out[] = '';
-    $out[] = '| PDO | ' . \implode(' | ', \array_map(static fn($n) => Contenders::ALL[$n]['label'], \array_keys($dumps))) . ' |';
-    $out[] = '|' . \str_repeat('---|', \count($dumps) + 1);
-    $pdoMem = [];
-    $cells = [];
-    foreach ($dumps as $name => $dump) {
-        $pdoMem[] = $dump['subjects'][Contenders::BASELINE]['benchAllPosts']['mem'] ?? 0;
-        $cells[] = mib($dump['subjects'][Contenders::ALL[$name]['class']]['benchAllPosts']['mem'] ?? 0);
-    }
-    $out[] = '| ' . mib((int) median($pdoMem)) . ' | ' . \implode(' | ', $cells) . ' |';
+    $out[] = '| PDO | ' . \implode(' | ', \array_column($contenders, 'label')) . ' |';
+    $out[] = '|' . \str_repeat('---|', \count($contenders) + 1);
+    $cells = \array_map(static fn($c) => mib($db['results'][$c['id']]['allPosts']['memory'] ?? 0), $contenders);
+    $out[] = '| ' . mib($db['baseline']['allPosts']['memory'] ?? 0) . ' | ' . \implode(' | ', $cells) . ' |';
     $out[] = '';
 }
 

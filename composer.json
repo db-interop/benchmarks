@@ -6,6 +6,7 @@
     "require": {
         "php": ">=8.5",
         "ext-pdo": "*",
+        "opis/json-schema": "^2.6",
         "phpbench/phpbench": "^1.7"
     },
     "require-dev": {
