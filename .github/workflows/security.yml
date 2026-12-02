@@ -1,0 +1,51 @@
+name: Security
+
+# No composer.lock is committed: every run takes the latest stable releases. So the audit resolves the newest
+# dependency set of the root project and of every contender, and checks it against the advisories.
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+# `head_ref` is the PR source branch on `pull_request` events and empty on `push`, so different PRs never
+# cross-cancel. Pushes to main keep their full history of runs.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Composer audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo, pdo_sqlite, pdo_pgsql, pdo_mysql
+          coverage: none
+
+      # One job for all composer projects, so the required check keeps its name when a contender is added.
+      # Abandoned packages (doctrine/annotations via phpbench) are reported, not failed: they are not advisories.
+      # The contenders are not published, so validation skips the publish checks.
+      - name: Audit the latest stable releases
+        run: |
+          status=0
+          for project in . contenders/*/; do
+            echo "::group::$project"
+            composer validate --working-dir="$project" --strict --no-check-lock --no-check-publish --ansi || status=1
+            composer update --working-dir="$project" --no-install --no-interaction --no-progress --ansi || status=1
+            composer audit --working-dir="$project" --locked --abandoned=report --ansi || status=1
+            echo "::endgroup::"
+          done
+          exit $status
