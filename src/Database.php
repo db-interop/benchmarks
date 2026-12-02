@@ -61,11 +61,42 @@ final class Database
         };
     }
 
+    /**
+     * The machine and the database server the results come from.
+     *
+     * @return array{cpu: string, cores: int, os: string, runner: ?string, server: string}
+     */
+    public static function environment(): array
+    {
+        $cpuinfo = (string) @\file_get_contents('/proc/cpuinfo');
+        \preg_match('/^model name\s*:\s*(.+)$/m', $cpuinfo, $cpu);
+
+        return [
+            'cpu' => \trim($cpu[1] ?? (\getenv('PROCESSOR_IDENTIFIER') ?: '?')),
+            'cores' => \preg_match_all('/^processor\s*:/m', $cpuinfo) ?: (int) (\getenv('NUMBER_OF_PROCESSORS') ?: 0),
+            'os' => \php_uname('s') . ' ' . \php_uname('r'),
+            // Set on GitHub-hosted runners, e.g. `ubuntu24 20261124.1`.
+            'runner' => \getenv('ImageOS') ? \getenv('ImageOS') . ' ' . \getenv('ImageVersion') : null,
+            'server' => self::serverVersion(),
+        ];
+    }
+
     public static function pdo(): \PDO
     {
         return new \PDO(self::dsn(), self::user(), self::password(), [
             \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
             \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC,
         ]);
+    }
+
+    private static function serverVersion(): string
+    {
+        $pdo = self::pdo();
+
+        return match (self::driver()) {
+            'sqlite' => 'SQLite ' . $pdo->query('SELECT sqlite_version()')->fetchColumn(),
+            'pgsql' => 'PostgreSQL ' . $pdo->query('SHOW server_version')->fetchColumn(),
+            'mysql' => 'MySQL ' . $pdo->query('SELECT VERSION()')->fetchColumn(),
+        };
     }
 }

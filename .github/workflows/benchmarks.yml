@@ -115,13 +115,18 @@ jobs:
       - name: Lay out the results by database
         run: for dir in results/results-*; do mv "$dir" "results/${dir#results/results-}"; done
 
-      - name: Update README.md
-        run: php bin/report --write
+      - name: Update README.md and results.json
+        run: php bin/report --write --json=results.json
+
+      # The release publishes results.json to the Testo site: a broken document must stop here.
+      - name: Validate results.json
+        run: php bin/validate results.json
 
       - name: Commit
         run: |
-          git diff --quiet README.md && exit 0
+          git add README.md results.json
+          git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'docs: update the benchmark results' README.md
+          git commit -m 'docs: update the benchmark results'
           git push

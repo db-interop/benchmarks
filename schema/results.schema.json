@@ -1,0 +1,134 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://github.com/php-testo/benchmarks-orm/blob/main/schema/results.schema.json",
+    "title": "PHP ORM benchmark results",
+    "description": "One run of every contender on every database, as written by `bin/report --json`. Times are in microseconds per operation, memory in bytes.",
+    "type": "object",
+    "required": ["schema", "release", "date", "source", "php", "scenarios", "contenders", "databases"],
+    "additionalProperties": false,
+    "properties": {
+        "$schema": {"type": "string"},
+        "schema": {"const": 1},
+        "release": {"$ref": "#/$defs/semver"},
+        "date": {"type": "string", "format": "date-time"},
+        "source": {
+            "type": "object",
+            "required": ["repository", "commit", "run"],
+            "additionalProperties": false,
+            "properties": {
+                "repository": {"type": "string", "pattern": "^[\\w.-]+/[\\w.-]+$"},
+                "commit": {"type": ["string", "null"], "pattern": "^[0-9a-f]{40}$"},
+                "run": {"type": ["string", "null"], "format": "uri", "pattern": "^https://"}
+            }
+        },
+        "php": {"$ref": "#/$defs/version"},
+        "scenarios": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "type": "object",
+                "required": ["id", "group", "label", "revs", "iterations"],
+                "additionalProperties": false,
+                "properties": {
+                    "id": {"$ref": "#/$defs/id"},
+                    "group": {"enum": ["read", "relations", "bulk", "write"]},
+                    "label": {"$ref": "#/$defs/label"},
+                    "revs": {"type": "integer", "minimum": 1},
+                    "iterations": {"type": "integer", "minimum": 1}
+                }
+            }
+        },
+        "contenders": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "type": "object",
+                "required": ["id", "label", "package", "version"],
+                "additionalProperties": false,
+                "properties": {
+                    "id": {"$ref": "#/$defs/id"},
+                    "label": {"$ref": "#/$defs/label"},
+                    "package": {"type": "string", "pattern": "^[a-z0-9_.-]+/[a-z0-9_.-]+$"},
+                    "version": {"$ref": "#/$defs/version"}
+                }
+            }
+        },
+        "databases": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "type": "object",
+                "required": ["id", "label", "server", "date", "machine", "baseline", "results"],
+                "additionalProperties": false,
+                "properties": {
+                    "id": {"enum": ["sqlite", "pgsql", "mysql"]},
+                    "label": {"$ref": "#/$defs/label"},
+                    "server": {"$ref": "#/$defs/label"},
+                    "date": {"type": "string", "format": "date-time"},
+                    "machine": {
+                        "type": "object",
+                        "required": ["cpu", "cores", "os", "runner", "php"],
+                        "additionalProperties": false,
+                        "properties": {
+                            "cpu": {"$ref": "#/$defs/label"},
+                            "cores": {"type": "integer", "minimum": 0},
+                            "os": {"$ref": "#/$defs/label"},
+                            "runner": {"type": ["string", "null"]},
+                            "php": {"$ref": "#/$defs/version"}
+                        }
+                    },
+                    "baseline": {
+                        "description": "PDO, keyed by scenario id: the median of its runs next to every contender.",
+                        "type": "object",
+                        "minProperties": 1,
+                        "propertyNames": {"$ref": "#/$defs/id"},
+                        "additionalProperties": {
+                            "type": "object",
+                            "required": ["time", "memory", "runs"],
+                            "additionalProperties": false,
+                            "properties": {
+                                "time": {"$ref": "#/$defs/time"},
+                                "memory": {"$ref": "#/$defs/memory"},
+                                "runs": {"type": "integer", "minimum": 1}
+                            }
+                        }
+                    },
+                    "results": {
+                        "description": "Keyed by contender id, then by scenario id.",
+                        "type": "object",
+                        "minProperties": 1,
+                        "propertyNames": {"$ref": "#/$defs/id"},
+                        "additionalProperties": {
+                            "type": "object",
+                            "minProperties": 1,
+                            "propertyNames": {"$ref": "#/$defs/id"},
+                            "additionalProperties": {
+                                "type": "object",
+                                "required": ["time", "rstdev", "memory", "ratio"],
+                                "additionalProperties": false,
+                                "properties": {
+                                    "time": {"$ref": "#/$defs/time"},
+                                    "rstdev": {"type": "number", "minimum": 0},
+                                    "memory": {"$ref": "#/$defs/memory"},
+                                    "ratio": {
+                                        "description": "The time divided by the PDO baseline of the scenario.",
+                                        "type": "number",
+                                        "exclusiveMinimum": 0
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "$defs": {
+        "id": {"type": "string", "pattern": "^[a-z][a-zA-Z0-9-]*$"},
+        "label": {"type": "string", "minLength": 1, "maxLength": 200},
+        "semver": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$"},
+        "version": {"type": "string", "pattern": "^v?\\d+(\\.\\d+)*([-+.][0-9A-Za-z.-]+)?$"},
+        "time": {"type": "number", "exclusiveMinimum": 0},
+        "memory": {"type": "integer", "minimum": 1}
+    }
+}
