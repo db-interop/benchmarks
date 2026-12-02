@@ -5,7 +5,7 @@
     "require": {
         "php": ">=8.5",
         "cycle/orm": "^2.19",
-        "cycle/active-record": "^1.2"
+        "cycle/active-record": "^1.2.1"
     },
     "autoload": {
         "psr-4": {
