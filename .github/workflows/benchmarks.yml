@@ -61,7 +61,7 @@ jobs:
           ini-values: opcache.enable_cli=1
           coverage: none
 
-      - name: Install the latest stable releases
+      - name: Install the pinned versions
         run: |
           composer update --no-interaction --no-progress
           for contender in contenders/*/; do

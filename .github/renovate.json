@@ -6,18 +6,19 @@
     "dependencyDashboard": false,
     "packageRules": [
         {
-            "description": "Only the ORMs under test: everything else follows them.",
+            "description": "Only the libraries under test: tooling and transitive dependencies get no PRs.",
             "matchManagers": ["composer"],
             "enabled": false
         },
         {
-            "description": "A new ORM release raises the constraint in its own PR, so the next release PR benchmarks it. No lock files are committed: `bump` is what makes the release visible.",
+            "description": "The contenders pin exact versions, so every run measures the version on record: a new release becomes a PR with the new exact version, and the next release PR benchmarks it.",
             "matchFileNames": ["contenders/*/composer.json"],
             "matchPackageNames": [
                 "cycle/orm",
                 "cycle/orm-promise-mapper",
                 "cycle/active-record",
                 "doctrine/orm",
+                "symfony/cache",
                 "illuminate/database",
                 "yiisoft/active-record",
                 "yiisoft/db-sqlite",
@@ -25,7 +26,7 @@
                 "yiisoft/db-mysql"
             ],
             "enabled": true,
-            "rangeStrategy": "bump",
+            "rangeStrategy": "pin",
             "semanticCommitType": "deps",
             "semanticCommitScope": null
         }

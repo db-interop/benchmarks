@@ -4,8 +4,8 @@
     "license": "BSD-3-Clause",
     "require": {
         "php": ">=8.5",
-        "cycle/orm": "^2.19",
-        "cycle/orm-promise-mapper": "^2.0"
+        "cycle/orm": "2.19.1",
+        "cycle/orm-promise-mapper": "2.0.0"
     },
     "autoload": {
         "psr-4": {
