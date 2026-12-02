@@ -1,7 +1,7 @@
 {
     "name": "php-testo/benchmarks-orm-yii",
     "type": "project",
-    "license": "MIT",
+    "license": "BSD-3-Clause",
     "require": {
         "php": ">=8.5",
         "yiisoft/active-record": "^1.1",

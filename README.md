@@ -156,4 +156,4 @@ DB=pgsql php bin/run cycle doctrine -- --iterations=5
 
 ## License
 
-MIT
+BSD-3-Clause, see [LICENSE.md](LICENSE.md).
