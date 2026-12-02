@@ -81,6 +81,14 @@ final class Database
         ];
     }
 
+    public static function pdo(): \PDO
+    {
+        return new \PDO(self::dsn(), self::user(), self::password(), [
+            \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
+            \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC,
+        ]);
+    }
+
     private static function serverVersion(): string
     {
         $pdo = self::pdo();
@@ -90,13 +98,5 @@ final class Database
             'pgsql' => 'PostgreSQL ' . $pdo->query('SHOW server_version')->fetchColumn(),
             'mysql' => 'MySQL ' . $pdo->query('SELECT VERSION()')->fetchColumn(),
         };
-    }
-
-    public static function pdo(): \PDO
-    {
-        return new \PDO(self::dsn(), self::user(), self::password(), [
-            \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
-            \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC,
-        ]);
     }
 }
