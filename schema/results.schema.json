@@ -43,11 +43,12 @@
             "minItems": 1,
             "items": {
                 "type": "object",
-                "required": ["id", "label", "package", "version"],
+                "required": ["id", "label", "short", "package", "version"],
                 "additionalProperties": false,
                 "properties": {
                     "id": {"$ref": "#/$defs/id"},
                     "label": {"$ref": "#/$defs/label"},
+                    "short": {"type": "string", "minLength": 1, "maxLength": 20},
                     "package": {"type": "string", "pattern": "^[a-z0-9_.-]+/[a-z0-9_.-]+$"},
                     "version": {"$ref": "#/$defs/version"}
                 }
