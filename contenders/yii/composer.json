@@ -1,5 +1,5 @@
 {
-    "name": "db-interop/orm-benchmarks-yii",
+    "name": "php-testo/benchmarks-orm-yii",
     "type": "project",
     "license": "MIT",
     "require": {

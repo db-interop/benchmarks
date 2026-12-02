@@ -1,5 +1,5 @@
 {
-    "name": "db-interop/orm-benchmarks-doctrine",
+    "name": "php-testo/benchmarks-orm-doctrine",
     "type": "project",
     "license": "MIT",
     "require": {

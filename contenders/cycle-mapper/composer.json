@@ -1,5 +1,5 @@
 {
-    "name": "db-interop/orm-benchmarks-cycle-mapper",
+    "name": "php-testo/benchmarks-orm-cycle-mapper",
     "type": "project",
     "license": "MIT",
     "require": {
