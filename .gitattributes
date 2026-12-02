@@ -1,0 +1,13 @@
+# Line-ending normalization for text files.
+* text=auto
+
+# PHP-aware hunk headers in `git diff`, also for the extensionless scripts in bin/.
+*.php diff=php
+/bin/* diff=php
+
+# The bin/ scripts start with a shebang: LF everywhere, so they stay runnable.
+/bin/* text eol=lf
+
+# List-like manifests: concurrent additions to the same list merge instead of conflicting.
+/composer.json merge=union
+/contenders/*/composer.json merge=union
