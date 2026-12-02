@@ -24,7 +24,6 @@ final class Contenders
         'eloquent' => ['label' => 'Eloquent', 'package' => 'illuminate/database', 'class' => Eloquent\EloquentBench::class],
         'yii' => ['label' => 'Yii ActiveRecord', 'package' => 'yiisoft/active-record', 'class' => Yii\YiiBench::class],
     ];
-
     public const BASELINE = Pdo\PdoBench::class;
 
     public static function root(): string
