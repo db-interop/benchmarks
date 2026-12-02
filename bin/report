@@ -58,7 +58,7 @@ foreach ($results['databases'] as $db) {
     );
     $out[] = '';
     $contenders = \array_values(\array_filter($results['contenders'], static fn($c) => isset($db['results'][$c['id']])));
-    $header = ['Scenario', 'PDO', ...\array_map(static fn($c) => "{$c['label']} {$c['version']}", $contenders)];
+    $header = ['Scenario', 'PDO', ...\array_map(static fn($c) => "{$c['short']} {$c['version']}", $contenders)];
     $out[] = '| ' . \implode(' | ', $header) . ' |';
     $out[] = '|' . \str_repeat('---|', \count($header));
 
@@ -77,7 +77,7 @@ foreach ($results['databases'] as $db) {
     $out[] = '';
     $out[] = 'Peak memory of the process loading all 10 000 posts:';
     $out[] = '';
-    $out[] = '| PDO | ' . \implode(' | ', \array_column($contenders, 'label')) . ' |';
+    $out[] = '| PDO | ' . \implode(' | ', \array_column($contenders, 'short')) . ' |';
     $out[] = '|' . \str_repeat('---|', \count($contenders) + 1);
     $cells = \array_map(static fn($c) => mib($db['results'][$c['id']]['allPosts']['memory'] ?? 0), $contenders);
     $out[] = '| ' . mib($db['baseline']['allPosts']['memory'] ?? 0) . ' | ' . \implode(' | ', $cells) . ' |';

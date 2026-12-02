@@ -123,6 +123,7 @@ final class Results
             $contenders[] = [
                 'id' => $name,
                 'label' => $contender['label'],
+                'short' => $contender['short'],
                 'package' => $contender['package'],
                 'version' => \array_key_first($versions[$name]),
             ];

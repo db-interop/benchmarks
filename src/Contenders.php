@@ -12,17 +12,19 @@ final class Contenders
     public const ALL = [
         'cycle-mapper' => [
             'label' => 'Cycle DataMapper',
+            'short' => 'Cycle DM',
             'package' => 'cycle/orm',
             'class' => CycleMapper\CycleMapperBench::class,
         ],
         'cycle-ar' => [
             'label' => 'Cycle ActiveRecord',
+            'short' => 'Cycle AR',
             'package' => 'cycle/active-record',
             'class' => CycleAr\CycleArBench::class,
         ],
-        'doctrine' => ['label' => 'Doctrine ORM', 'package' => 'doctrine/orm', 'class' => Doctrine\DoctrineBench::class],
-        'eloquent' => ['label' => 'Eloquent', 'package' => 'illuminate/database', 'class' => Eloquent\EloquentBench::class],
-        'yii' => ['label' => 'Yii ActiveRecord', 'package' => 'yiisoft/active-record', 'class' => Yii\YiiBench::class],
+        'doctrine' => ['label' => 'Doctrine ORM', 'short' => 'Doctrine', 'package' => 'doctrine/orm', 'class' => Doctrine\DoctrineBench::class],
+        'eloquent' => ['label' => 'Eloquent', 'short' => 'Eloquent', 'package' => 'illuminate/database', 'class' => Eloquent\EloquentBench::class],
+        'yii' => ['label' => 'Yii ActiveRecord', 'short' => 'Yii AR', 'package' => 'yiisoft/active-record', 'class' => Yii\YiiBench::class],
     ];
     public const BASELINE = Pdo\PdoBench::class;
 
