@@ -37,13 +37,16 @@ jobs:
 
       # One job for all composer projects, so the required check keeps its name when a contender is added.
       # Abandoned packages (doctrine/annotations via phpbench) are reported, not failed: they are not advisories.
-      # The contenders are not published, so validation skips the publish checks.
+      # The contenders are not published, so validation skips the publish checks; they pin exact versions on purpose,
+      # which `--strict` would fail on, so only the root project is validated strictly.
       - name: Audit the dependencies
         run: |
           status=0
           for project in . contenders/*/; do
             echo "::group::$project"
-            composer validate --working-dir="$project" --strict --no-check-lock --no-check-publish --ansi || status=1
+            strict=
+            if [ "$project" = . ]; then strict=1; fi
+            composer validate --working-dir="$project" ${strict:+--strict} --no-check-lock --no-check-publish --ansi || status=1
             composer update --working-dir="$project" --no-install --no-interaction --no-progress --ansi || status=1
             composer audit --working-dir="$project" --locked --abandoned=report --ansi || status=1
             echo "::endgroup::"
