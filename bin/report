@@ -37,7 +37,8 @@ $results['databases'] === [] and throw new \RuntimeException('No results in resu
 foreach (\array_slice($argv, 1) as $arg) {
     if (\str_starts_with($arg, '--json=')) {
         $file = \substr($arg, 7);
-        \file_put_contents($file, \json_encode($results, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_PRESERVE_ZERO_FRACTION | \JSON_THROW_ON_ERROR) . "\n");
+        $json = \json_encode($results, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_PRESERVE_ZERO_FRACTION | \JSON_THROW_ON_ERROR);
+        \file_put_contents($file, $json . "\n") === false and throw new \RuntimeException("Cannot write {$file}.");
         echo "{$file} written.\n";
     }
 }
