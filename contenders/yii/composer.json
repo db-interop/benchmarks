@@ -4,10 +4,10 @@
     "license": "BSD-3-Clause",
     "require": {
         "php": ">=8.5",
-        "yiisoft/active-record": "^1.1",
-        "yiisoft/db-mysql": "^2.0",
-        "yiisoft/db-pgsql": "^2.0",
-        "yiisoft/db-sqlite": "^2.0"
+        "yiisoft/active-record": "1.1.0",
+        "yiisoft/db-mysql": "2.0.0",
+        "yiisoft/db-pgsql": "2.0.1",
+        "yiisoft/db-sqlite": "2.0.0"
     },
     "autoload": {
         "psr-4": {

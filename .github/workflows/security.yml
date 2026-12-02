@@ -1,7 +1,7 @@
 name: Security
 
-# No composer.lock is committed: every run takes the latest stable releases. So the audit resolves the newest
-# dependency set of the root project and of every contender, and checks it against the advisories.
+# No composer.lock is committed: the contenders pin their direct dependencies, the rest resolves to the newest
+# matching releases on every run. So the audit resolves that set for the root project and every contender.
 on:
   pull_request:
   push:
@@ -38,7 +38,7 @@ jobs:
       # One job for all composer projects, so the required check keeps its name when a contender is added.
       # Abandoned packages (doctrine/annotations via phpbench) are reported, not failed: they are not advisories.
       # The contenders are not published, so validation skips the publish checks.
-      - name: Audit the latest stable releases
+      - name: Audit the dependencies
         run: |
           status=0
           for project in . contenders/*/; do
