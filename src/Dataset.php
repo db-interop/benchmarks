@@ -14,6 +14,7 @@ final class Dataset
     public const USERS = 1000;
     public const POSTS_PER_USER = 10;
     public const DATE = '2026-01-01 12:00:00';
+    public const DROP = ['DROP TABLE IF EXISTS posts', 'DROP TABLE IF EXISTS users'];
 
     /**
      * Creates the tables and fills them.
@@ -42,8 +43,6 @@ final class Dataset
             $execute('INSERT INTO posts (user_id, title, body, created_at) VALUES ' . \implode(', ', $posts));
         }
     }
-
-    public const DROP = ['DROP TABLE IF EXISTS posts', 'DROP TABLE IF EXISTS users'];
 
     /**
      * Field values of the `$i`-th user a write scenario creates.

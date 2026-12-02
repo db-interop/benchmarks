@@ -8,6 +8,9 @@
         "ext-pdo": "*",
         "phpbench/phpbench": "^1.7"
     },
+    "require-dev": {
+        "bamarni/composer-bin-plugin": "^1.8"
+    },
     "autoload": {
         "psr-4": {
             "DbInterop\\Benchmarks\\": "src/"
@@ -17,10 +20,22 @@
         "platform": {
             "php": "8.5.0"
         },
-        "sort-packages": true
+        "sort-packages": true,
+        "allow-plugins": {
+            "bamarni/composer-bin-plugin": true
+        }
+    },
+    "extra": {
+        "bamarni-bin": {
+            "bin-links": true,
+            "forward-command": false,
+            "target-directory": "vendor-bin"
+        }
     },
     "scripts": {
         "bench": "@php bin/run",
+        "cs:diff": "php-cs-fixer fix --dry-run -v --diff --config=vendor-bin/code-style/.php-cs-fixer.dist.php",
+        "cs:fix": "php-cs-fixer fix -v --config=vendor-bin/code-style/.php-cs-fixer.dist.php",
         "report": "@php bin/report"
     }
 }

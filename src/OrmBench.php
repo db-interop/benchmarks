@@ -19,11 +19,6 @@ use PhpBench\Attributes as Bench;
 #[Bench\OutputTimeUnit('microseconds', precision: 1)]
 abstract class OrmBench
 {
-    public function setUp(): void
-    {
-        $this->boot();
-    }
-
     #[Bench\Revs(1000)]
     public function benchFindByPk(): void
     {
@@ -221,6 +216,11 @@ abstract class OrmBench
         $facts['posts after rollbacks'] = $count($this->posts($all));
 
         return $facts;
+    }
+
+    public function setUp(): void
+    {
+        $this->boot();
     }
 
     /**
