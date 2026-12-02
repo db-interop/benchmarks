@@ -5,3 +5,4 @@ composer.lock
 /results/
 .agents/
 .phpbench/
+/runtime/
